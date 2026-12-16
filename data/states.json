@@ -1,0 +1,1073 @@
+[
+ {
+  "st": "AL",
+  "name": "Alabama",
+  "sites": 4021,
+  "days": 94015,
+  "mgL": 50,
+  "p25": 23,
+  "p75": 95,
+  "from": "2000-01-01",
+  "to": "2026-08-20",
+  "ground": {
+   "sites": 220,
+   "days": 1434,
+   "mgL": 33
+  },
+  "surface": {
+   "sites": 3801,
+   "days": 92581,
+   "mgL": 50
+  }
+ },
+ {
+  "st": "AK",
+  "name": "Alaska",
+  "sites": 285,
+  "days": 1930,
+  "mgL": 69,
+  "p25": 31,
+  "p75": 117,
+  "from": "2000-01-04",
+  "to": "2023-10-18",
+  "ground": {
+   "sites": 34,
+   "days": 37,
+   "mgL": 123
+  },
+  "surface": {
+   "sites": 251,
+   "days": 1893,
+   "mgL": 62
+  }
+ },
+ {
+  "st": "AZ",
+  "name": "Arizona",
+  "sites": 4492,
+  "days": 17396,
+  "mgL": 200,
+  "p25": 109,
+  "p75": 325,
+  "from": "2000-01-06",
+  "to": "2026-10-28",
+  "ground": {
+   "sites": 2574,
+   "days": 3623,
+   "mgL": 216
+  },
+  "surface": {
+   "sites": 1918,
+   "days": 13773,
+   "mgL": 190
+  }
+ },
+ {
+  "st": "AR",
+  "name": "Arkansas",
+  "sites": 1906,
+  "days": 40341,
+  "mgL": 60,
+  "p25": 19,
+  "p75": 147,
+  "from": "2000-01-03",
+  "to": "2026-05-19",
+  "ground": {
+   "sites": 716,
+   "days": 1269,
+   "mgL": 101
+  },
+  "surface": {
+   "sites": 1190,
+   "days": 39072,
+   "mgL": 45
+  }
+ },
+ {
+  "st": "CA",
+  "name": "California",
+  "sites": 5881,
+  "days": 19202,
+  "mgL": 160,
+  "p25": 78,
+  "p75": 310,
+  "from": "2000-01-10",
+  "to": "2026-07-24",
+  "ground": {
+   "sites": 5242,
+   "days": 13010,
+   "mgL": 163
+  },
+  "surface": {
+   "sites": 639,
+   "days": 6192,
+   "mgL": 121
+  }
+ },
+ {
+  "st": "CO",
+  "name": "Colorado",
+  "sites": 8404,
+  "days": 106989,
+  "mgL": 140,
+  "p25": 59,
+  "p75": 324,
+  "from": "2000-01-03",
+  "to": "2026-11-18",
+  "ground": {
+   "sites": 1253,
+   "days": 3782,
+   "mgL": 197
+  },
+  "surface": {
+   "sites": 7151,
+   "days": 103207,
+   "mgL": 130
+  }
+ },
+ {
+  "st": "CT",
+  "name": "Connecticut",
+  "sites": 193,
+  "days": 5487,
+  "mgL": 69,
+  "p25": 30,
+  "p75": 108,
+  "from": "2000-01-04",
+  "to": "2023-11-09",
+  "ground": {
+   "sites": 110,
+   "days": 246,
+   "mgL": 84
+  },
+  "surface": {
+   "sites": 83,
+   "days": 5241,
+   "mgL": 38
+  }
+ },
+ {
+  "st": "DE",
+  "name": "Delaware",
+  "sites": 871,
+  "days": 22989,
+  "mgL": 52,
+  "p25": 32,
+  "p75": 81,
+  "from": "2000-03-01",
+  "to": "2026-09-01",
+  "ground": {
+   "sites": 370,
+   "days": 661,
+   "mgL": 50
+  },
+  "surface": {
+   "sites": 501,
+   "days": 22328,
+   "mgL": 54
+  }
+ },
+ {
+  "st": "DC",
+  "name": "District of Columbia",
+  "sites": 107,
+  "days": 7030,
+  "mgL": 135,
+  "p25": 104,
+  "p75": 188,
+  "from": "2000-01-10",
+  "to": "2025-12-02",
+  "ground": {
+   "sites": 40,
+   "days": 86,
+   "mgL": 121
+  },
+  "surface": {
+   "sites": 67,
+   "days": 6944,
+   "mgL": 136
+  }
+ },
+ {
+  "st": "FL",
+  "name": "Florida",
+  "sites": 14488,
+  "days": 151665,
+  "mgL": 120,
+  "p25": 45,
+  "p75": 223,
+  "from": "2000-01-03",
+  "to": "2026-10-01",
+  "ground": {
+   "sites": 3983,
+   "days": 20321,
+   "mgL": 212
+  },
+  "surface": {
+   "sites": 10505,
+   "days": 131344,
+   "mgL": 79
+  }
+ },
+ {
+  "st": "GA",
+  "name": "Georgia",
+  "sites": 3182,
+  "days": 71189,
+  "mgL": 26,
+  "p25": 15,
+  "p75": 48,
+  "from": "2000-01-09",
+  "to": "2026-08-27",
+  "ground": {
+   "sites": 366,
+   "days": 1746,
+   "mgL": 108
+  },
+  "surface": {
+   "sites": 2816,
+   "days": 69443,
+   "mgL": 24
+  }
+ },
+ {
+  "st": "HI",
+  "name": "Hawaii",
+  "sites": 87,
+  "days": 256,
+  "mgL": 68,
+  "p25": 48,
+  "p75": 178,
+  "from": "2000-01-04",
+  "to": "2023-11-27",
+  "ground": {
+   "sites": 77,
+   "days": 99,
+   "mgL": 70
+  },
+  "surface": {
+   "sites": 10,
+   "days": 157,
+   "mgL": 29
+  }
+ },
+ {
+  "st": "ID",
+  "name": "Idaho",
+  "sites": 2812,
+  "days": 11933,
+  "mgL": 154,
+  "p25": 70,
+  "p75": 241,
+  "from": "2000-01-03",
+  "to": "2025-09-26",
+  "ground": {
+   "sites": 2326,
+   "days": 6305,
+   "mgL": 168
+  },
+  "surface": {
+   "sites": 486,
+   "days": 5628,
+   "mgL": 44
+  }
+ },
+ {
+  "st": "IL",
+  "name": "Illinois",
+  "sites": 1105,
+  "days": 8601,
+  "mgL": 293,
+  "p25": 216,
+  "p75": 353,
+  "from": "2000-01-03",
+  "to": "2023-12-05",
+  "ground": {
+   "sites": 233,
+   "days": 508,
+   "mgL": 339
+  },
+  "surface": {
+   "sites": 872,
+   "days": 8093,
+   "mgL": 281
+  }
+ },
+ {
+  "st": "IN",
+  "name": "Indiana",
+  "sites": 1127,
+  "days": 10536,
+  "mgL": 286,
+  "p25": 193,
+  "p75": 343,
+  "from": "2000-01-04",
+  "to": "2024-11-12",
+  "ground": {
+   "sites": 194,
+   "days": 475,
+   "mgL": 317
+  },
+  "surface": {
+   "sites": 933,
+   "days": 10061,
+   "mgL": 278
+  }
+ },
+ {
+  "st": "IA",
+  "name": "Iowa",
+  "sites": 807,
+  "days": 5045,
+  "mgL": 330,
+  "p25": 269,
+  "p75": 400,
+  "from": "2000-01-06",
+  "to": "2023-12-06",
+  "ground": {
+   "sites": 661,
+   "days": 2221,
+   "mgL": 345
+  },
+  "surface": {
+   "sites": 146,
+   "days": 2824,
+   "mgL": 281
+  }
+ },
+ {
+  "st": "KS",
+  "name": "Kansas",
+  "sites": 1685,
+  "days": 24937,
+  "mgL": 246,
+  "p25": 170,
+  "p75": 345,
+  "from": "2000-01-05",
+  "to": "2025-10-30",
+  "ground": {
+   "sites": 439,
+   "days": 3248,
+   "mgL": 269
+  },
+  "surface": {
+   "sites": 1246,
+   "days": 21689,
+   "mgL": 240
+  }
+ },
+ {
+  "st": "KY",
+  "name": "Kentucky",
+  "sites": 806,
+  "days": 17627,
+  "mgL": 119,
+  "p25": 70,
+  "p75": 188,
+  "from": "2000-01-04",
+  "to": "2026-09-08",
+  "ground": {
+   "sites": 43,
+   "days": 152,
+   "mgL": 199
+  },
+  "surface": {
+   "sites": 763,
+   "days": 17475,
+   "mgL": 116
+  }
+ },
+ {
+  "st": "LA",
+  "name": "Louisiana",
+  "sites": 1418,
+  "days": 29745,
+  "mgL": 48,
+  "p25": 18,
+  "p75": 128,
+  "from": "2000-01-09",
+  "to": "2026-03-10",
+  "ground": {
+   "sites": 534,
+   "days": 1099,
+   "mgL": 48
+  },
+  "surface": {
+   "sites": 884,
+   "days": 28646,
+   "mgL": 48
+  }
+ },
+ {
+  "st": "ME",
+  "name": "Maine",
+  "sites": 254,
+  "days": 861,
+  "mgL": 44,
+  "p25": 15,
+  "p75": 73,
+  "from": "2000-01-10",
+  "to": "2023-12-13",
+  "ground": {
+   "sites": 183,
+   "days": 304,
+   "mgL": 54
+  },
+  "surface": {
+   "sites": 71,
+   "days": 557,
+   "mgL": 9
+  }
+ },
+ {
+  "st": "MD",
+  "name": "Maryland",
+  "sites": 1181,
+  "days": 6245,
+  "mgL": 77,
+  "p25": 42,
+  "p75": 142,
+  "from": "2000-01-04",
+  "to": "2025-12-02",
+  "ground": {
+   "sites": 812,
+   "days": 1544,
+   "mgL": 74
+  },
+  "surface": {
+   "sites": 369,
+   "days": 4701,
+   "mgL": 80
+  }
+ },
+ {
+  "st": "MA",
+  "name": "Massachusetts",
+  "sites": 628,
+  "days": 5439,
+  "mgL": 48,
+  "p25": 24,
+  "p75": 78,
+  "from": "2000-01-04",
+  "to": "2024-01-03",
+  "ground": {
+   "sites": 209,
+   "days": 369,
+   "mgL": 49
+  },
+  "surface": {
+   "sites": 419,
+   "days": 5070,
+   "mgL": 47
+  }
+ },
+ {
+  "st": "MI",
+  "name": "Michigan",
+  "sites": 1500,
+  "days": 10274,
+  "mgL": 150,
+  "p25": 81,
+  "p75": 220,
+  "from": "2000-03-28",
+  "to": "2026-08-27",
+  "ground": {
+   "sites": 231,
+   "days": 529,
+   "mgL": 346
+  },
+  "surface": {
+   "sites": 1269,
+   "days": 9745,
+   "mgL": 134
+  }
+ },
+ {
+  "st": "MN",
+  "name": "Minnesota",
+  "sites": 2632,
+  "days": 16929,
+  "mgL": 194,
+  "p25": 98,
+  "p75": 319,
+  "from": "2000-01-04",
+  "to": "2026-07-15",
+  "ground": {
+   "sites": 315,
+   "days": 618,
+   "mgL": 324
+  },
+  "surface": {
+   "sites": 2317,
+   "days": 16311,
+   "mgL": 180
+  }
+ },
+ {
+  "st": "MS",
+  "name": "Mississippi",
+  "sites": 292,
+  "days": 1779,
+  "mgL": 54,
+  "p25": 18,
+  "p75": 244,
+  "from": "2000-01-21",
+  "to": "2025-10-29",
+  "ground": {
+   "sites": 191,
+   "days": 377,
+   "mgL": 82
+  },
+  "surface": {
+   "sites": 101,
+   "days": 1402,
+   "mgL": 36
+  }
+ },
+ {
+  "st": "MO",
+  "name": "Missouri",
+  "sites": 1891,
+  "days": 17529,
+  "mgL": 210,
+  "p25": 171,
+  "p75": 277,
+  "from": "2000-01-04",
+  "to": "2026-07-23",
+  "ground": {
+   "sites": 437,
+   "days": 2038,
+   "mgL": 310
+  },
+  "surface": {
+   "sites": 1454,
+   "days": 15491,
+   "mgL": 198
+  }
+ },
+ {
+  "st": "MT",
+  "name": "Montana",
+  "sites": 5300,
+  "days": 34140,
+  "mgL": 171,
+  "p25": 75,
+  "p75": 399,
+  "from": "2000-01-05",
+  "to": "2026-10-11",
+  "ground": {
+   "sites": 1315,
+   "days": 8177,
+   "mgL": 795
+  },
+  "surface": {
+   "sites": 3985,
+   "days": 25963,
+   "mgL": 135
+  }
+ },
+ {
+  "st": "NE",
+  "name": "Nebraska",
+  "sites": 1041,
+  "days": 4799,
+  "mgL": 241,
+  "p25": 158,
+  "p75": 325,
+  "from": "2000-01-20",
+  "to": "2023-12-18",
+  "ground": {
+   "sites": 880,
+   "days": 2008,
+   "mgL": 241
+  },
+  "surface": {
+   "sites": 161,
+   "days": 2791,
+   "mgL": 235
+  }
+ },
+ {
+  "st": "NV",
+  "name": "Nevada",
+  "sites": 1487,
+  "days": 6821,
+  "mgL": 134,
+  "p25": 67,
+  "p75": 231,
+  "from": "2000-01-05",
+  "to": "2023-11-21",
+  "ground": {
+   "sites": 788,
+   "days": 1850,
+   "mgL": 153
+  },
+  "surface": {
+   "sites": 699,
+   "days": 4971,
+   "mgL": 117
+  }
+ },
+ {
+  "st": "NH",
+  "name": "New Hampshire",
+  "sites": 334,
+  "days": 1886,
+  "mgL": 16,
+  "p25": 10,
+  "p75": 34,
+  "from": "2000-03-13",
+  "to": "2025-08-05",
+  "ground": {
+   "sites": 42,
+   "days": 154,
+   "mgL": 77
+  },
+  "surface": {
+   "sites": 292,
+   "days": 1732,
+   "mgL": 14
+  }
+ },
+ {
+  "st": "NJ",
+  "name": "New Jersey",
+  "sites": 1665,
+  "days": 17242,
+  "mgL": 63,
+  "p25": 28,
+  "p75": 119,
+  "from": "2000-01-03",
+  "to": "2026-05-11",
+  "ground": {
+   "sites": 810,
+   "days": 1818,
+   "mgL": 59
+  },
+  "surface": {
+   "sites": 855,
+   "days": 15424,
+   "mgL": 64
+  }
+ },
+ {
+  "st": "NM",
+  "name": "New Mexico",
+  "sites": 1903,
+  "days": 9069,
+  "mgL": 207,
+  "p25": 112,
+  "p75": 391,
+  "from": "2000-01-04",
+  "to": "2026-09-29",
+  "ground": {
+   "sites": 879,
+   "days": 2828,
+   "mgL": 269
+  },
+  "surface": {
+   "sites": 1024,
+   "days": 6241,
+   "mgL": 161
+  }
+ },
+ {
+  "st": "NY",
+  "name": "New York",
+  "sites": 2932,
+  "days": 24640,
+  "mgL": 81,
+  "p25": 19,
+  "p75": 184,
+  "from": "2000-01-04",
+  "to": "2025-10-23",
+  "ground": {
+   "sites": 1349,
+   "days": 1976,
+   "mgL": 154
+  },
+  "surface": {
+   "sites": 1583,
+   "days": 22664,
+   "mgL": 26
+  }
+ },
+ {
+  "st": "NC",
+  "name": "North Carolina",
+  "sites": 1758,
+  "days": 14169,
+  "mgL": 34,
+  "p25": 21,
+  "p75": 73,
+  "from": "2000-01-03",
+  "to": "2026-02-24",
+  "ground": {
+   "sites": 622,
+   "days": 1188,
+   "mgL": 94
+  },
+  "surface": {
+   "sites": 1136,
+   "days": 12981,
+   "mgL": 28
+  }
+ },
+ {
+  "st": "ND",
+  "name": "North Dakota",
+  "sites": 835,
+  "days": 11935,
+  "mgL": 363,
+  "p25": 225,
+  "p75": 474,
+  "from": "2000-01-11",
+  "to": "2025-09-16",
+  "ground": {
+   "sites": 267,
+   "days": 519,
+   "mgL": 263
+  },
+  "surface": {
+   "sites": 568,
+   "days": 11416,
+   "mgL": 389
+  }
+ },
+ {
+  "st": "OH",
+  "name": "Ohio",
+  "sites": 7135,
+  "days": 48437,
+  "mgL": 275,
+  "p25": 197,
+  "p75": 344,
+  "from": "2000-01-04",
+  "to": "2024-12-18",
+  "ground": {
+   "sites": 544,
+   "days": 1368,
+   "mgL": 366
+  },
+  "surface": {
+   "sites": 6591,
+   "days": 47069,
+   "mgL": 269
+  }
+ },
+ {
+  "st": "OK",
+  "name": "Oklahoma",
+  "sites": 3189,
+  "days": 57854,
+  "mgL": 206,
+  "p25": 114,
+  "p75": 376,
+  "from": "2000-01-04",
+  "to": "2026-09-09",
+  "ground": {
+   "sites": 328,
+   "days": 596,
+   "mgL": 219
+  },
+  "surface": {
+   "sites": 2861,
+   "days": 57258,
+   "mgL": 204
+  }
+ },
+ {
+  "st": "OR",
+  "name": "Oregon",
+  "sites": 2714,
+  "days": 11386,
+  "mgL": 80,
+  "p25": 35,
+  "p75": 163,
+  "from": "2000-01-11",
+  "to": "2026-07-08",
+  "ground": {
+   "sites": 1843,
+   "days": 4522,
+   "mgL": 115
+  },
+  "surface": {
+   "sites": 871,
+   "days": 6864,
+   "mgL": 38
+  }
+ },
+ {
+  "st": "PA",
+  "name": "Pennsylvania",
+  "sites": 5131,
+  "days": 85026,
+  "mgL": 84,
+  "p25": 39,
+  "p75": 154,
+  "from": "2000-01-03",
+  "to": "2026-05-11",
+  "ground": {
+   "sites": 1243,
+   "days": 2625,
+   "mgL": 103
+  },
+  "surface": {
+   "sites": 3888,
+   "days": 82401,
+   "mgL": 77
+  }
+ },
+ {
+  "st": "RI",
+  "name": "Rhode Island",
+  "sites": 35,
+  "days": 1688,
+  "mgL": 19,
+  "p25": 12,
+  "p75": 37,
+  "from": "2000-02-14",
+  "to": "2023-11-15",
+  "ground": {
+   "sites": 7,
+   "days": 18,
+   "mgL": 45
+  },
+  "surface": {
+   "sites": 28,
+   "days": 1670,
+   "mgL": 16
+  }
+ },
+ {
+  "st": "SC",
+  "name": "South Carolina",
+  "sites": 2186,
+  "days": 19374,
+  "mgL": 18,
+  "p25": 11,
+  "p75": 29,
+  "from": "2000-01-03",
+  "to": "2026-08-25",
+  "ground": {
+   "sites": 250,
+   "days": 471,
+   "mgL": 27
+  },
+  "surface": {
+   "sites": 1936,
+   "days": 18903,
+   "mgL": 18
+  }
+ },
+ {
+  "st": "SD",
+  "name": "South Dakota",
+  "sites": 572,
+  "days": 7191,
+  "mgL": 371,
+  "p25": 202,
+  "p75": 663,
+  "from": "2000-01-10",
+  "to": "2024-08-15",
+  "ground": {
+   "sites": 162,
+   "days": 313,
+   "mgL": 310
+  },
+  "surface": {
+   "sites": 410,
+   "days": 6878,
+   "mgL": 407
+  }
+ },
+ {
+  "st": "TN",
+  "name": "Tennessee",
+  "sites": 3707,
+  "days": 37352,
+  "mgL": 103,
+  "p25": 35,
+  "p75": 181,
+  "from": "2000-01-03",
+  "to": "5005-05-23",
+  "ground": {
+   "sites": 269,
+   "days": 674,
+   "mgL": 58
+  },
+  "surface": {
+   "sites": 3438,
+   "days": 36678,
+   "mgL": 106
+  }
+ },
+ {
+  "st": "TX",
+  "name": "Texas",
+  "sites": 1607,
+  "days": 12992,
+  "mgL": 224,
+  "p25": 122,
+  "p75": 321,
+  "from": "2000-01-04",
+  "to": "2023-12-21",
+  "ground": {
+   "sites": 1143,
+   "days": 3314,
+   "mgL": 241
+  },
+  "surface": {
+   "sites": 464,
+   "days": 9678,
+   "mgL": 178
+  }
+ },
+ {
+  "st": "UT",
+  "name": "Utah",
+  "sites": 4314,
+  "days": 45153,
+  "mgL": 263,
+  "p25": 173,
+  "p75": 409,
+  "from": "2000-01-04",
+  "to": "2023-12-06",
+  "ground": {
+   "sites": 1803,
+   "days": 5604,
+   "mgL": 302
+  },
+  "surface": {
+   "sites": 2511,
+   "days": 39549,
+   "mgL": 242
+  }
+ },
+ {
+  "st": "VT",
+  "name": "Vermont",
+  "sites": 2338,
+  "days": 8163,
+  "mgL": 58,
+  "p25": 23,
+  "p75": 114,
+  "from": "2000-04-13",
+  "to": "2025-10-07",
+  "ground": {
+   "sites": 14,
+   "days": 25,
+   "mgL": 80
+  },
+  "surface": {
+   "sites": 2324,
+   "days": 8138,
+   "mgL": 58
+  }
+ },
+ {
+  "st": "VA",
+  "name": "Virginia",
+  "sites": 2642,
+  "days": 36169,
+  "mgL": 39,
+  "p25": 19,
+  "p75": 112,
+  "from": "2000-01-11",
+  "to": "2026-11-12",
+  "ground": {
+   "sites": 654,
+   "days": 1399,
+   "mgL": 88
+  },
+  "surface": {
+   "sites": 1988,
+   "days": 34770,
+   "mgL": 32
+  }
+ },
+ {
+  "st": "WA",
+  "name": "Washington",
+  "sites": 915,
+  "days": 6523,
+  "mgL": 76,
+  "p25": 43,
+  "p75": 154,
+  "from": "2000-01-04",
+  "to": "2026-06-08",
+  "ground": {
+   "sites": 574,
+   "days": 1560,
+   "mgL": 114
+  },
+  "surface": {
+   "sites": 341,
+   "days": 4963,
+   "mgL": 50
+  }
+ },
+ {
+  "st": "WV",
+  "name": "West Virginia",
+  "sites": 1718,
+  "days": 7500,
+  "mgL": 73,
+  "p25": 36,
+  "p75": 157,
+  "from": "2000-01-11",
+  "to": "2025-09-25",
+  "ground": {
+   "sites": 298,
+   "days": 359,
+   "mgL": 115
+  },
+  "surface": {
+   "sites": 1420,
+   "days": 7141,
+   "mgL": 65
+  }
+ },
+ {
+  "st": "WI",
+  "name": "Wisconsin",
+  "sites": 1235,
+  "days": 23509,
+  "mgL": 160,
+  "p25": 66,
+  "p75": 281,
+  "from": "2000-01-03",
+  "to": "2026-11-17",
+  "ground": {
+   "sites": 255,
+   "days": 527,
+   "mgL": 273
+  },
+  "surface": {
+   "sites": 980,
+   "days": 22982,
+   "mgL": 138
+  }
+ },
+ {
+  "st": "WY",
+  "name": "Wyoming",
+  "sites": 834,
+  "days": 10090,
+  "mgL": 192,
+  "p25": 82,
+  "p75": 454,
+  "from": "2000-01-05",
+  "to": "2025-12-19",
+  "ground": {
+   "sites": 586,
+   "days": 920,
+   "mgL": 172
+  },
+  "surface": {
+   "sites": 248,
+   "days": 9170,
+   "mgL": 247
+  }
+ }
+]

@@ -1,0 +1,51 @@
+{
+ "built": "2026-12-16",
+ "rules": {
+  "RADIUS_KM": 25,
+  "MIN_SITES": 5,
+  "MIN_DAYS": 30,
+  "TOP_CITIES": 500,
+  "ZIP_KM": 40,
+  "MIN_GROUP_SITES": 3,
+  "FROM": "2000-01-01",
+  "MAX_MGL": 3000,
+  "MIN_MGL": 2
+ },
+ "wqp": {
+  "counts": {
+   "rawSamples": 1557588,
+   "keptSamples": 1392177,
+   "rawSites": 129302,
+   "keptSites": 119582,
+   "states": 51,
+   "units": {
+    "ug/L": 40290,
+    "mL": 59,
+    "gpg": 653,
+    "ug/l": 320,
+    "(none)": 26,
+    "uS/cm": 1,
+    "None": 533,
+    "mmol/L": 129,
+    "meq/L": 61
+   },
+   "dropped": {
+    "site type": 90249,
+    "value": 18606,
+    "not detected": 12828,
+    "unit": 42072,
+    "no site location": 1656
+   }
+  },
+  "fetchedFrom": "2026-12-16",
+  "fetchedTo": "2026-12-16"
+ },
+ "census": {
+  "cities": 500,
+  "zctas": 33791,
+  "zipsCovered": 12062
+ },
+ "cities": 473,
+ "skipped": 27,
+ "utilities": 23
+}

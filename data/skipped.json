@@ -1,0 +1,218 @@
+[
+ {
+  "name": "Corpus Christi",
+  "st": "TX",
+  "pop": 317317,
+  "sites": 0,
+  "days": 0,
+  "why": "0 sites / 0 sample-days within 25 km"
+ },
+ {
+  "name": "Anchorage",
+  "st": "AK",
+  "pop": 289600,
+  "sites": 3,
+  "days": 40,
+  "why": "3 sites / 40 sample-days within 25 km"
+ },
+ {
+  "name": "Lubbock",
+  "st": "TX",
+  "pop": 272086,
+  "sites": 9,
+  "days": 9,
+  "why": "9 sites / 9 sample-days within 25 km"
+ },
+ {
+  "name": "Laredo",
+  "st": "TX",
+  "pop": 261260,
+  "sites": 1,
+  "days": 61,
+  "why": "1 sites / 61 sample-days within 25 km"
+ },
+ {
+  "name": "Amarillo",
+  "st": "TX",
+  "pop": 203729,
+  "sites": 1,
+  "days": 1,
+  "why": "1 sites / 1 sample-days within 25 km"
+ },
+ {
+  "name": "Grand Rapids",
+  "st": "MI",
+  "pop": 200117,
+  "sites": 9,
+  "days": 9,
+  "why": "9 sites / 9 sample-days within 25 km"
+ },
+ {
+  "name": "Brownsville",
+  "st": "TX",
+  "pop": 191967,
+  "sites": 1,
+  "days": 230,
+  "why": "1 sites / 230 sample-days within 25 km"
+ },
+ {
+  "name": "McAllen",
+  "st": "TX",
+  "pop": 148782,
+  "sites": 1,
+  "days": 6,
+  "why": "1 sites / 6 sample-days within 25 km"
+ },
+ {
+  "name": "Midland",
+  "st": "TX",
+  "pop": 143687,
+  "sites": 2,
+  "days": 2,
+  "why": "2 sites / 2 sample-days within 25 km"
+ },
+ {
+  "name": "Jackson",
+  "st": "MS",
+  "pop": 141449,
+  "sites": 3,
+  "days": 13,
+  "why": "3 sites / 13 sample-days within 25 km"
+ },
+ {
+  "name": "Abilene",
+  "st": "TX",
+  "pop": 130501,
+  "sites": 1,
+  "days": 1,
+  "why": "1 sites / 1 sample-days within 25 km"
+ },
+ {
+  "name": "College Station",
+  "st": "TX",
+  "pop": 128023,
+  "sites": 0,
+  "days": 0,
+  "why": "0 sites / 0 sample-days within 25 km"
+ },
+ {
+  "name": "Odessa",
+  "st": "TX",
+  "pop": 119748,
+  "sites": 2,
+  "days": 2,
+  "why": "2 sites / 2 sample-days within 25 km"
+ },
+ {
+  "name": "League City",
+  "st": "TX",
+  "pop": 118456,
+  "sites": 5,
+  "days": 5,
+  "why": "5 sites / 5 sample-days within 25 km"
+ },
+ {
+  "name": "Tyler",
+  "st": "TX",
+  "pop": 112219,
+  "sites": 4,
+  "days": 50,
+  "why": "4 sites / 50 sample-days within 25 km"
+ },
+ {
+  "name": "Edinburg",
+  "st": "TX",
+  "pop": 108733,
+  "sites": 0,
+  "days": 0,
+  "why": "0 sites / 0 sample-days within 25 km"
+ },
+ {
+  "name": "New Bedford",
+  "st": "MA",
+  "pop": 101318,
+  "sites": 13,
+  "days": 20,
+  "why": "13 sites / 20 sample-days within 25 km"
+ },
+ {
+  "name": "San Angelo",
+  "st": "TX",
+  "pop": 100159,
+  "sites": 5,
+  "days": 5,
+  "why": "5 sites / 5 sample-days within 25 km"
+ },
+ {
+  "name": "Yakima",
+  "st": "WA",
+  "pop": 97390,
+  "sites": 8,
+  "days": 13,
+  "why": "8 sites / 13 sample-days within 25 km"
+ },
+ {
+  "name": "Mission Viejo",
+  "st": "CA",
+  "pop": 91601,
+  "sites": 14,
+  "days": 21,
+  "why": "14 sites / 21 sample-days within 25 km"
+ },
+ {
+  "name": "Bryan",
+  "st": "TX",
+  "pop": 91541,
+  "sites": 0,
+  "days": 0,
+  "why": "0 sites / 0 sample-days within 25 km"
+ },
+ {
+  "name": "Mission",
+  "st": "TX",
+  "pop": 88574,
+  "sites": 2,
+  "days": 11,
+  "why": "2 sites / 11 sample-days within 25 km"
+ },
+ {
+  "name": "Longview",
+  "st": "TX",
+  "pop": 83668,
+  "sites": 3,
+  "days": 3,
+  "why": "3 sites / 3 sample-days within 25 km"
+ },
+ {
+  "name": "Pharr",
+  "st": "TX",
+  "pop": 81142,
+  "sites": 1,
+  "days": 6,
+  "why": "1 sites / 6 sample-days within 25 km"
+ },
+ {
+  "name": "Bloomington",
+  "st": "IN",
+  "pop": 79986,
+  "sites": 4,
+  "days": 8,
+  "why": "4 sites / 8 sample-days within 25 km"
+ },
+ {
+  "name": "Flint",
+  "st": "MI",
+  "pop": 79735,
+  "sites": 11,
+  "days": 12,
+  "why": "11 sites / 12 sample-days within 25 km"
+ },
+ {
+  "name": "Wyoming",
+  "st": "MI",
+  "pop": 78559,
+  "sites": 7,
+  "days": 7,
+  "why": "7 sites / 7 sample-days within 25 km"
+ }
+]
