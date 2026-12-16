@@ -1,0 +1,15 @@
+{
+  "name": "scale-atlas",
+  "private": true,
+  "type": "module",
+  "description": "Scale Atlas: US water hardness by city and ZIP, with a water softener size calculator. Static site, no dependencies.",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "test": "node --test",
+    "serve": "node tools/serve.mjs",
+    "data:fetch": "node tools/fetch-wqp.mjs",
+    "data:build": "node tools/build-data.mjs",
+    "indexnow": "node tools/indexnow.mjs --all"
+  },
+  "engines": { "node": ">=20" }
+}
