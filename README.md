@@ -60,7 +60,7 @@ The build refuses to finish if a page has a title over 60 characters, a descript
 
 | Name | What it does |
 |---|---|
-| `SITE_URL` | The live address, if not `https://scale-atlas.onrender.com` (or change `url` in `src/config.mjs`) |
+| `SITE_URL` | The live address, if not `https://scale-atlas-006c.onrender.com` (or change `url` in `src/config.mjs`) |
 | `GSC_TOKEN` | Google Search Console verification tag on the home page |
 | `PARTNER_LINKS` | JSON that turns a shopping slot into a sponsored partner link: `{"softener":{"name":"...","url":"https://..."},"test":{...},"filter":{...}}` |
 

@@ -4,7 +4,7 @@ export const SITE = {
   name: 'Scale Atlas',
   tagline: 'Water hardness by city and ZIP, and the softener size that fits',
   // The one line to change when the site gets its own domain (or set SITE_URL on the host).
-  url: (process.env.SITE_URL || 'https://scale-atlas.onrender.com').replace(/\/$/, ''),
+  url: (process.env.SITE_URL || 'https://scale-atlas-006c.onrender.com').replace(/\/$/, ''),
   gscToken: process.env.GSC_TOKEN || '', // Google Search Console meta-tag verification
   owner: 'Ideal Intelligence',
   contact: 'support@idealailabs.com',
