@@ -11,6 +11,8 @@ const load = (f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
 export const META = load('meta.json');
 export const ZIPS = load('zips.json');
 export const SKIPPED = load('skipped.json');
+/** Plain names of the monitoring sites listed on city pages (tools/fetch-site-names.mjs). */
+export const SITE_NAMES = load('site-names.json');
 export const UTILITY_ALL = load('utility-reports.json');
 
 /** Unit factor to mg/L as published by a utility. */

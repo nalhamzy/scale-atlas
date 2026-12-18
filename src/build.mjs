@@ -97,7 +97,7 @@ export async function build({ out = path.join(ROOT, 'dist'), quiet = false } = {
   write(`${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
   write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /zip/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
   write('manifest.webmanifest', JSON.stringify({ name: SITE.name, short_name: SITE.name, start_url: '/', display: 'standalone', background_color: '#f7f8fa', theme_color: '#1d5fa8', icons: [{ src: '/assets/icon-180.png', sizes: '180x180', type: 'image/png' }, { src: '/assets/icon.svg', sizes: 'any', type: 'image/svg+xml' }] }));
-  write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((pg) => `  <url><loc>${SITE.url}${pg.path}</loc><lastmod>${pg.published || META.built || CHECKED}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((pg) => `  <url><loc>${SITE.url}${pg.path}</loc><lastmod>${pg.published || CHECKED}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 
   log(`built ${pages.length} pages (${CITIES.length} cities, ${states.length} states, ${guides.length} guides), ${groups.size} ZIP files; css ${cssBytes} B`);
   return { ok: true, problems, pages, guides, states, zipFiles: groups.size };

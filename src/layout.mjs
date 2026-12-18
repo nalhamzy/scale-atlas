@@ -39,7 +39,7 @@ h1{font-size:29px;line-height:1.2;margin:10px 0 8px}h2{font-size:22px;line-heigh
 .warn{background:var(--c2b);border-radius:10px;padding:10px 12px;font-size:15px;margin:12px 0}
 .info{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px;margin:12px 0}
 .tw{overflow-x:auto;margin:10px 0}
-table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}table.sites th[scope=row]{white-space:normal;min-width:11em}
 th:first-child,td:first-child{text-align:left}thead th{font-size:13px;color:var(--mut);font-weight:600;vertical-align:bottom;white-space:normal}
 table.txt td,table.txt th{text-align:left;white-space:normal;vertical-align:top}
 .cap{font-size:13px;color:var(--mut);margin:-4px 0 12px}

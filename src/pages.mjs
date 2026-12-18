@@ -1,5 +1,5 @@
 // Home, the calculator page, sources and method, about, privacy and the 404.
-import { CHECKED, SITE } from './config.mjs';
+import { CHECKED, SITE, UPDATED } from './config.mjs';
 import { CITIES, META, SKIPPED, UTILITY_ALL, headline } from './data.mjs';
 import { esc, page, shop, table } from './layout.mjs';
 import { H, both, calcTool, cards, faqHtml, faqLd } from './parts.mjs';
@@ -12,7 +12,9 @@ export function homePage(guides) {
   const path = '/';
   const title = 'Water Hardness by ZIP Code and City + Softener Sizing';
   const description = `Look up water hardness by ZIP code or city: grains per gallon, ppm, the source and dates for each number, and the water softener size your home needs.`;
-  const big = [...CITIES].sort((a, b) => b.pop - a.pop).slice(0, 24);
+  const byPop = [...CITIES].sort((a, b) => b.pop - a.pop);
+  const utilityCities = byPop.filter((x) => x.util), others = byPop.filter((x) => !x.util).slice(0, 12);
+  const card = (x) => [x.path, `${x.name}, ${x.st}`, cardLine(x)];
   const faq = [
     ['Where do the numbers come from?', `Two places. For ${META.utilities} large cities we read the hardness figure in the utility's own water quality report. For every city we also summarize river, lake and well samples from the Water Quality Portal (USGS, EPA and state agencies) within ${Math.round(R.RADIUS_KM * 0.621)} miles. Each page says which is which, with dates and links.`],
     ['Is a nearby sample the same as my tap?', 'No. Utilities may pipe water from far away, blend sources or soften it. Use the samples as a guide to the local geology, and use your utility\'s annual water quality report or a home test for your tap.'],
@@ -22,8 +24,11 @@ export function homePage(guides) {
   const body = `<h1>Water hardness by ZIP code</h1>
 <p class="lead">Type a ZIP code to see the hardness near you, where the number comes from, and what size softener it takes.</p>
 <div class="tool" data-tool="zip"><noscript>The ZIP lookup needs JavaScript. Pick your state on the <a href="/water-hardness/">state list</a> instead.</noscript></div>
-<h2>Largest cities</h2>
-${cards(big.map((x) => [x.path, `${x.name}, ${x.st}`, cardLine(x)]))}
+<h2>Tap water, from the utility's own report</h2>
+${cards(utilityCities.map(card))}
+<h2>More large cities</h2>
+<p class="small muted">For these we show rivers, lakes and wells near the city, not the tap.</p>
+${cards(others.map(card))}
 <p><a href="/water-hardness/">All ${CITIES.length} cities by state</a></p>
 <h2>Hardness map</h2>
 ${tileMap()}
@@ -35,7 +40,7 @@ ${shop('test', 'Testing your own water?')}
 ${cards(guides.map((g) => [`/guides/${g.slug}/`, g.h1, g.card || '']))}
 ${faqHtml(faq)}`;
   return {
-    path, title, description,
+    path, title, description, published: UPDATED.home,
     html: page({
       path, title, description, body, nav: '/', tool: true,
       jsonld: { '@context': 'https://schema.org', '@graph': [

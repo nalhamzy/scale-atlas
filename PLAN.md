@@ -25,3 +25,17 @@ Source of the idea and score: `C:\Users\PC\Documents\GitHub\IdealIntelligenceMob
 - Read more utility reports for the next 50 cities (the strongest pages are the ones with a utility figure).
 - A dated price table of real softeners, only from a source we can cite.
 - Refresh utility figures every summer when new reports come out.
+
+## Run log
+
+### 2026-12-18: quality pass on the city pages (no new pages)
+Sampled Akron, New York, Phoenix, Tempe, St. Petersburg, Seattle, Bellevue, Boston, Wichita, Billings. What was wrong or weak and what changed:
+- **450 of 473 city pages told people whether they need a softener from river and well samples**, although the same page says those are not the tap. They now say "that depends on your tap" and show three cases (softer site, median, harder site) with the size and salt for each. The flat verdict and the "at home" list stay only where we have the utility's own figure.
+- Soft-water cities with a utility figure (New York, Seattle, San Francisco, Portland) were given a 24K softener size. They now say no softener is needed on city water, with no sizing table and no shopping link.
+- New York's page said "your water may be anywhere in that range" about river samples, against the utility's own figure. Gone.
+- New "Rivers, lakes and wells near <city>" section: share of sites in each hardness class, the softest and hardest named places, wells against rivers, and the city against its state. Counted from the same raw download (`classes`, `ends` in `data/cities.json`); every older figure came out unchanged when rebuilt.
+- The sites table shows real names ("Thornton Creek near Seattle, WA") instead of codes, from the portal's station service.
+- Suburbs within 40 miles of a city with a utility figure show that figure and link to it. Nearby cities are capped at 100 miles or the same state.
+- Home: the 23 cities with the utility's own figure come first, then 12 more large cities, labeled as natural water.
+- Sitemap lastmod is set by hand (`UPDATED` in `src/config.mjs`) instead of following the data build date.
+- Next best step: read more utility reports. Those 23 pages are far stronger than the other 450.

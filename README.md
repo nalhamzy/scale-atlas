@@ -28,6 +28,7 @@ The raw files live in `data/raw/` (gitignored, about 300 MB).
    - https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_zcta_national.zip (unzip)
 2. `npm run data:fetch` downloads hardness samples from waterqualitydata.us, one state at a time (about 30 minutes for all states). It skips states already downloaded; `node tools/fetch-wqp.mjs AZ NV` re-downloads named states.
 3. `npm run data:build` writes `data/cities.json`, `data/states.json`, `data/zips.json`, `data/skipped.json` and `data/meta.json`, and prints how many cities passed.
+   Then `node tools/fetch-site-names.mjs` fills `data/site-names.json` with the plain names of the rivers and lakes listed (wells keep their ID: their names can be a landowner's).
 4. `npm test && npm run build`, look at a few city pages, commit.
 
 The rules (radius, minimum sites and sample days, date floor, site types) are `RULES` at the top of `tools/build-data.mjs` and are printed on `/how-we-calculate/`.
@@ -55,6 +56,10 @@ The rules (radius, minimum sites and sample days, date floor, site types) are `R
 ## Rules the build enforces
 
 The build refuses to finish if a page has a title over 60 characters, a description over 155 or under 70, a duplicate title or path, not exactly one h1, `undefined`/`NaN`/`null` in the text, a rival site's or a brand's name in the text, or an internal link that goes nowhere. Tests also check: one GA tag per page, no other third-party script, a portal link and dates on every city page, untagged Amazon links with the disclosure, and no health claims.
+
+## Sitemap dates
+
+`UPDATED` in `src/config.mjs` holds the lastmod for the home and city pages, guides use `published`, the rest use `CHECKED`. Change them by hand only when those pages' words or data change; never the build date.
 
 ## Settings (environment variables on the host)
 

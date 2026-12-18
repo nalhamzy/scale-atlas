@@ -22,6 +22,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { records } from './csv.mjs';
+import { classify } from '../src/hardness.mjs';
 import { FIPS_TO_ST, STATES, slugify } from '../src/states.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -159,6 +160,11 @@ function main() {
     const vals = list.map((s) => s.mgL);
     const g = list.filter((s) => s.group === 'ground'), w = list.filter((s) => s.group === 'surface');
     const u = utility.find((x) => x.found && x.state === c.st && x.city === c.name) || null;
+    const brief = (s) => ({ id: s.id, org: s.org, prov: s.prov, type: s.type, km: +s.km.toFixed(1), n: s.n, mgL: Math.round(s.mgL), from: s.from, to: s.to });
+    const classes = { soft: 0, moderate: 0, hard: 0, very: 0 };
+    for (const v of vals) classes[classify(v).key]++;
+    // The softest and hardest places sampled on at least 3 days, so one odd sample cannot be an extreme.
+    const steady = list.filter((s) => s.n >= 3).sort((x, y) => x.mgL - y.mgL);
     kept.push({
       slug, name: c.name, census: c.census, st: c.st, pop: c.pop, geoid: c.geoid, lat: +c.lat.toFixed(4), lon: +c.lon.toFixed(4),
       wqp: {
@@ -168,7 +174,8 @@ function main() {
         orgs: new Set(list.map((s) => s.org)).size,
         ground: g.length >= RULES.MIN_GROUP_SITES ? summarize(g) : null,
         surface: w.length >= RULES.MIN_GROUP_SITES ? summarize(w) : null,
-        nearest: list.slice(0, 8).map((s) => ({ id: s.id, org: s.org, prov: s.prov, type: s.type, km: +s.km.toFixed(1), n: s.n, mgL: Math.round(s.mgL), from: s.from, to: s.to })),
+        classes, ends: steady.length >= 4 ? [brief(steady[0]), brief(steady.at(-1))] : null,
+        nearest: list.slice(0, 8).map(brief),
       },
       utility: u,
     });

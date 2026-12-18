@@ -6,6 +6,7 @@ import path from 'node:path';
 import { build } from '../src/build.mjs';
 import * as H from '../src/hardness.mjs';
 import { SITE } from '../src/config.mjs';
+import { siteLabel } from '../src/places.mjs';
 import { CITIES, META, UTILITY_ALL, headline, utilityMgL } from '../src/data.mjs';
 import { cleanName, km, median, quantile, siteGroup } from '../tools/build-data.mjs';
 import { records } from '../tools/csv.mjs';
@@ -61,6 +62,24 @@ test('a city page shows the same numbers the data file holds', () => {
   assert.ok(html.includes(`${H.fmtInt(c.wqp.mgL)} mg/L`), c.slug);
   assert.ok(html.includes(`${H.fmt1(H.toGpg(headline(c).mgL))} gpg`), c.slug);
   assert.ok(html.includes(H.classify(headline(c).mgL).label), c.slug);
+});
+
+test('a city without a utility figure gets no flat yes or no about a softener, only "if your tap is like"', () => {
+  for (const c of CITIES.filter((x) => !x.util)) {
+    const html = read(path.join(c.path, 'index.html'));
+    assert.ok(html.includes('That depends on your tap') && html.includes('If your tap is like'), c.slug);
+    assert.ok(!html.includes('water means at home'), c.slug);
+    const k = c.wqp.classes;
+    assert.equal(k.soft + k.moderate + k.hard + k.very, c.wqp.sites, `${c.slug}: class counts`);
+  }
+  const nyc = read('water-hardness/new-york/new-york/index.html');
+  assert.ok(!nyc.includes('Comparing softeners?') && !nyc.includes('Smallest common size'), 'no softener sizing for soft city water');
+});
+
+test('monitoring-site names: readable, and wells show their ID only', () => {
+  const s = CITIES.flatMap((c) => c.wqp.nearest || []);
+  for (const x of s.filter((y) => /well/i.test(y.type))) assert.equal(siteLabel(x), x.id);
+  assert.ok(s.filter((x) => siteLabel(x) !== x.id).length > 1000);
 });
 
 test('utility figures convert from their published unit', () => {
