@@ -6,7 +6,7 @@ import path from 'node:path';
 import { build } from '../src/build.mjs';
 import * as H from '../src/hardness.mjs';
 import { SITE } from '../src/config.mjs';
-import { siteLabel } from '../src/places.mjs';
+import { hardQuestion, hardWord, siteLabel } from '../src/places.mjs';
 import { CITIES, META, UTILITY_ALL, headline, utilityMgL } from '../src/data.mjs';
 import { cleanName, km, median, quantile, siteGroup } from '../tools/build-data.mjs';
 import { records } from '../tools/csv.mjs';
@@ -100,9 +100,50 @@ test('ZIP files point at real city pages', () => {
   const paths = new Set(result.pages.map((p) => p.path));
   for (const f of files.slice(0, 40)) {
     const d = JSON.parse(read(`zip/${f}`));
-    for (const [p, , mgL, kind] of d.c) { assert.ok(paths.has(p), p); assert.ok(mgL > 0); assert.ok(kind === 'u' || kind === 's'); }
-    for (const [zip, [i, d2]] of Object.entries(d.z)) { assert.ok(zip.startsWith(f.slice(0, 3))); assert.ok(d.c[i]); assert.ok(d2 <= META.rules.ZIP_KM); }
+    for (const [p, , mgL, kind, answer] of d.c) { assert.ok(paths.has(p), p); assert.ok(mgL > 0); assert.ok(kind === 's' ? answer === undefined : kind === 'u' && answer.startsWith('<b>')); }
+    for (const [zip, [i, d1, t, d2, area]] of Object.entries(d.z)) {
+      assert.ok(zip.startsWith(f.slice(0, 3)));
+      assert.ok(i === -1 || d.c[i]); assert.ok(d1 <= META.rules.ZIP_KM && d2 <= META.rules.ZIP_KM);
+      assert.ok(t === -1 || d.c[t][3] === 'u', `${zip}: a tap figure must come from a utility`);
+      if (area) {
+        const [, med, lo, hi, sites, from, to, g, gn, s, sn] = area;
+        assert.ok(lo <= med && med <= hi && sites >= META.rules.MIN_SITES && from <= to, zip);
+        assert.equal(gn + sn, sites, zip);
+        assert.ok((!g || gn >= META.rules.MIN_GROUP_SITES) && (!s || sn >= META.rules.MIN_GROUP_SITES), zip);
+      }
+    }
   }
+});
+
+test('the ZIP lookup covers most of the country, and Portland, OR comes out right', () => {
+  assert.ok(META.census.zipsArea > 30000, `${META.census.zipsArea}`);
+  const d = JSON.parse(read('zip/972.json')), [, , t, , area] = d.z['97201'];
+  assert.equal(d.c[t][1], 'Portland, OR');
+  assert.match(d.c[t][4], /^<b>No\.<\/b> Tap water in Portland is soft/);
+  assert.equal(area[0], 0);
+});
+
+test('every city page asks "does it have hard water?" first; only a utility figure gets a yes or no', () => {
+  for (const c of CITIES) {
+    const html = read(path.join(c.path, 'index.html'));
+    const first = html.match(/<h2[^>]*>(.*?)<\/h2>\s*<p>(.*?)<\/p>/s);
+    assert.equal(first[1], hardQuestion(c), c.slug);
+    assert.equal(html.match(new RegExp(`<h[23][^>]*>${first[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<`, 'g')).length, 1, `${c.slug}: question shown twice`);
+    if (c.util) assert.ok(['Yes', 'No', 'Not very', 'It varies'].some((w) => first[2].startsWith(`<b>${w}.</b>`)), c.slug);
+    else { assert.ok(first[2].startsWith('<b>We cannot say for the tap.</b>'), c.slug); assert.equal(hardWord(c), null); }
+  }
+  const by = (slug) => CITIES.find((c) => c.slug === slug);
+  assert.equal(hardWord(by('portland-or')), 'No');
+  assert.equal(hardWord(by('mesa-az')), 'Yes');
+  assert.equal(hardWord(by('tampa-fl')), 'Yes');
+  assert.equal(hardWord(by('austin-tx')), 'Not very');
+  assert.equal(hardWord(by('long-beach-ca')), 'It varies');
+});
+
+test('state pages answer for cities with a utility figure and say "tap not known" for the rest', () => {
+  const or = read('water-hardness/oregon/index.html');
+  assert.ok(or.includes('<h3>Does Portland, OR have hard water?</h3>') && or.includes('<b>No.</b> Tap water in Portland is soft'));
+  assert.ok(or.includes('tap not known') && !or.includes('Does Eugene'));
 });
 
 test('shopping links: untagged Amazon searches with the disclosure, no sponsored links by default', () => {

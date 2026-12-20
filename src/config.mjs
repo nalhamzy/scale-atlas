@@ -15,9 +15,9 @@ export const CHECKED = '2026-12-17';
 
 /**
  * Sitemap lastmod per page type: the day the words or data on those pages last really changed. Change by hand,
- * never from the build date. Guides use their own `published`; the rest use CHECKED.
+ * never from the build date. Guides use their own `published`; pages without a key here use CHECKED.
  */
-export const UPDATED = { home: '2026-12-18', cities: '2026-12-18' };
+export const UPDATED = { home: '2026-12-20', cities: '2026-12-20', states: '2026-12-20', method: '2026-12-20' };
 
 export const INDEXNOW_KEY = '6746124b3636bd5c853503b9d3fea4f4';
 

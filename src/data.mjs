@@ -10,6 +10,8 @@ const load = (f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
 
 export const META = load('meta.json');
 export const ZIPS = load('zips.json');
+/** Natural water around each ZIP area, and the nearest city with a utility figure (tools/build-data.mjs). */
+export const ZIP_AREAS = load('zip-areas.json');
 export const SKIPPED = load('skipped.json');
 /** Plain names of the monitoring sites listed on city pages (tools/fetch-site-names.mjs). */
 export const SITE_NAMES = load('site-names.json');

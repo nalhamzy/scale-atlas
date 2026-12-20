@@ -55,7 +55,7 @@ ${r.ironTooHigh ? '<p class="warn">Iron this high fouls softener resin. Treat th
     const p = `z${++uid}`;
     el.innerHTML = `<h2>Look up a ZIP code</h2>
 <form class="row" style="margin:0">${field(`${p}z`, 'ZIP code', `<input id="${p}z" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" placeholder="e.g. 85004">`)}<button class="btn p" type="submit">Look up</button></form>
-<div class="res" aria-live="polite"><p class="note">We match your ZIP to the nearest city we cover. Only its first three digits leave your browser, to fetch a small data file.</p></div>`;
+<div class="res" aria-live="polite"><p class="note">You get the natural water around your ZIP area and the nearest tap figure we have. Only the first three digits leave your browser, to fetch a small data file.</p></div>`;
     const res = $('.res', el);
     $('form', el).addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -63,18 +63,38 @@ ${r.ironTooHigh ? '<p class="warn">Iron this high fouls softener resin. Treat th
       if (!/^\d{5}$/.test(z)) { res.innerHTML = '<p class="note">Enter a 5-digit ZIP code.</p>'; return; }
       res.innerHTML = '<p class="note">Looking up…</p>';
       let data = null;
-      try { const r = await fetch(`/zip/${z.slice(0, 3)}.json`); if (r.ok) data = await r.json(); } catch {}
+      try {
+        const r = await fetch(`/zip/${z.slice(0, 3)}.json`);
+        if (r.ok) data = await r.json();
+        else if (r.status !== 404) throw new Error(r.status);
+      } catch { res.innerHTML = '<p>The ZIP data did not load. Check your connection and try again.</p>'; return; }
       const hit = data && data.z[z];
       if (!hit) {
-        res.innerHTML = `<p>No covered city within 25 miles of ZIP ${esc(z)}. We only show cities with enough public data. Check your utility's annual water quality report, <a href="/guides/how-to-test-water-hardness-at-home/">test at home</a>, or <a href="/water-hardness/">browse by state</a>.</p>`;
+        res.innerHTML = `<p>ZIP ${esc(z)} is not on the Census list of ZIP areas. It may be for PO boxes or a single building, or have a typo. Try a ZIP code next to it, or <a href="/water-hardness/">browse by state</a>.</p>`;
         return;
       }
-      const [path, label, mgL, kind] = data.c[hit[0]];
-      const miles = Math.round(hit[1] * 0.621371);
-      res.innerHTML = `<p class="sub">Nearest covered city: ${miles < 1 ? 'under a mile' : `about ${miles} mile${miles === 1 ? '' : 's'}`} from the middle of ZIP ${esc(z)}</p>
-<p class="big"><a href="${esc(path)}">${esc(label)}</a></p>
-<p class="stat">${chip(mgL)} <b>${both(mgL)}</b></p>
-<p class="note">${kind === 'u' ? 'From the city utility\'s published water quality report.' : 'Median of river, lake and well samples near the city, not a tap reading.'} A ZIP code does not tell us your utility: <a href="${esc(path)}">open the city page</a> for sources and dates.</p>`;
+      const [ci, cKm, ti, tKm, area] = hit;
+      const away = (k) => { const m = Math.round(k * 0.621371); return m < 1 ? 'under a mile' : `about ${m} mile${m === 1 ? '' : 's'}`; };
+      let natural;
+      if (area) {
+        const [wide, med, lo, hi, sites, from, to, g, gn, s, sn] = area;
+        const sides = [g ? `wells and springs ${both(g)}, ${gn} sites` : '', s ? `rivers and lakes ${both(s)}, ${sn} sites` : ''].filter(Boolean);
+        natural = `<h3>Natural water around ZIP ${esc(z)}</h3>
+<p class="big">${H.fmt1(H.toGpg(med))} gpg</p>
+<p class="stat"><b>${H.fmtInt(med)} mg/L</b> ${chip(med)}</p>
+<p class="sub">Median of ${H.fmtInt(sites)} river, lake and well monitoring sites within ${wide ? 31 : 16} miles, ${from === to ? from : `${from} to ${to}`}. The middle half of sites run from ${H.fmtInt(lo)} to ${H.fmtInt(hi)} mg/L. This is not a tap reading.</p>
+${sides.length ? `<p>By source: ${sides.join('; ')}.${g ? ' On a private well, the wells figure is the closer guide, but test your own.' : ''}</p>` : ''}`;
+      } else {
+        natural = `<h3>Natural water around ZIP ${esc(z)}</h3><p>Fewer than 5 monitoring sites or 30 sample days within 31 miles, too few for a figure.</p>`;
+      }
+      const t = ti >= 0 ? data.c[ti] : null, c = ci >= 0 && ci !== ti ? data.c[ci] : null;
+      // t[4] is our own HTML, written at build time from the utility figure.
+      const tap = t ? `<h3>Nearest tap figure: ${esc(t[1])}</h3>
+<p>${t[4]}</p>
+<p class="note">The middle of your ZIP area is ${away(tKm)} from the center of ${esc(t[1])}. If a different utility sends your water bill, this is not your tap figure. <a href="${esc(t[0])}">Sources and softener advice for ${esc(t[1])}</a>.</p>`
+        : '<h3>Your tap</h3><p>We have no utility tap figure within 25 miles. Look for "hardness" in your utility\'s yearly report, through the <a href="https://www.epa.gov/ccr/ccr-information-consumers" rel="nofollow noopener" target="_blank">EPA\'s report finder</a>, or <a href="/guides/how-to-test-water-hardness-at-home/">test at home</a>.</p>';
+      const city = c ? `<p>Nearest city page: <a href="${esc(c[0])}">${esc(c[1])}</a>, ${away(cKm)} away, with the sites, dates and links.</p>` : '';
+      res.innerHTML = t && (tKm <= 16 || ti === ci) ? tap + natural + city : natural + tap + city;
     });
   },
 

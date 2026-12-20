@@ -9,9 +9,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CHECKED, INDEXNOW_KEY, SITE } from './config.mjs';
 import { CSS } from './layout.mjs';
-import { CITIES, META, ZIPS, headline } from './data.mjs';
+import { CITIES, ZIPS, ZIP_AREAS, headline } from './data.mjs';
 import { guidePage, guideProblems, guidesHub, loadGuides } from './guides.mjs';
-import { cityPage, headlineText, hubPage, statePage, statePages } from './places.mjs';
+import { cityPage, hardAnswer, headlineText, hubPage, statePage, statePages } from './places.mjs';
 import * as P from './pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -80,17 +80,24 @@ export async function build({ out = path.join(ROOT, 'dist'), quiet = false } = {
   for (const f of fs.readdirSync(path.join(ROOT, 'assets'))) write(path.join('assets', f), fs.readFileSync(path.join(ROOT, 'assets', f)));
   write('assets/hardness.js', fs.readFileSync(path.join(ROOT, 'src/hardness.mjs')));
 
-  // ZIP lookup files: /zip/<first 3 digits>.json = { c: [[path, label, mgL, kind]], z: { zip: [city index, km] } }
+  // ZIP lookup files: /zip/<first 3 digits>.json = {
+  //   c: [[path, label, mgL, kind 'u' | 's', answer HTML when kind is 'u']],
+  //   z: { zip: [nearest city index | -1, km, nearest city with a utility figure | -1, km, area | 0] } }
+  // area is the row from data/zip-areas.json (see tools/build-data.mjs). Every Census ZIP area is listed.
   const bySlug = new Map(CITIES.map((c) => [c.slug, c]));
   const groups = new Map();
-  for (const [zip, [slug, d]] of Object.entries(ZIPS)) {
-    const c = bySlug.get(slug);
-    if (!c) { problems.push(`zips.json names unknown city ${slug}`); continue; }
+  for (const [zip, area] of Object.entries(ZIP_AREAS.areas)) {
     const k = zip.slice(0, 3);
     if (!groups.has(k)) groups.set(k, { idx: new Map(), c: [], z: {} });
     const g = groups.get(k);
-    if (!g.idx.has(slug)) { g.idx.set(slug, g.c.length); g.c.push([c.path, `${c.name}, ${c.st}`, Math.round(headline(c).mgL), c.util ? 'u' : 's']); }
-    g.z[zip] = [g.idx.get(slug), d];
+    const at = (hit) => {
+      if (!hit) return [-1, 0];
+      const [slug, d] = hit, c = bySlug.get(slug);
+      if (!c) throw new Error(`ZIP data names unknown city ${slug}: run npm run data:build`);
+      if (!g.idx.has(slug)) { g.idx.set(slug, g.c.length); g.c.push([c.path, `${c.name}, ${c.st}`, Math.round(headline(c).mgL), ...(c.util ? ['u', hardAnswer(c)] : ['s'])]); }
+      return [g.idx.get(slug), d];
+    };
+    g.z[zip] = [...at(ZIPS[zip]), ...at(ZIP_AREAS.tap[zip]), area];
   }
   for (const [k, g] of groups) write(`zip/${k}.json`, JSON.stringify({ c: g.c, z: g.z }));
 

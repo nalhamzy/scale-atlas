@@ -1,6 +1,6 @@
 // Turns the downloaded raw files into the small data files the site is built from.
 //   node tools/fetch-wqp.mjs     (first: downloads data/raw/wqp/*)
-//   node tools/build-data.mjs    (writes data/cities.json, data/states.json, data/zips.json, data/meta.json)
+//   node tools/build-data.mjs    (writes data/cities.json, states.json, zips.json, zip-areas.json and meta.json in data/)
 //
 // Raw inputs (data/raw/, gitignored; see README for the download links):
 //   sub-est2024.csv                Census Vintage 2024 population estimates for incorporated places
@@ -18,6 +18,8 @@
 //   - A city uses every site within RADIUS_KM of its Census internal point. Its figure is the median of
 //     the site medians, so one busy monitoring station cannot outvote the rest.
 //   - A city gets a page only with at least MIN_SITES sites and MIN_DAYS sample-days.
+//   - A ZIP area gets a figure by the same rule around its own internal point: RADIUS_KM first, and
+//     ZIP_WIDE_KM only when the smaller circle has too few sites.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,7 +31,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(ROOT, 'data/raw');
 const OUT = path.join(ROOT, 'data');
 
-export const RULES = { RADIUS_KM: 25, MIN_SITES: 5, MIN_DAYS: 30, TOP_CITIES: 500, ZIP_KM: 40, MIN_GROUP_SITES: 3, FROM: '2000-01-01', MAX_MGL: 3000, MIN_MGL: 2 };
+export const RULES = { RADIUS_KM: 25, MIN_SITES: 5, MIN_DAYS: 30, TOP_CITIES: 500, ZIP_KM: 40, ZIP_WIDE_KM: 50, MIN_GROUP_SITES: 3, FROM: '2000-01-01', MAX_MGL: 3000, MIN_MGL: 2 };
 
 const GROUND = /well|spring|subsurface|aquifer/i;
 const SURFACE = /stream|river|lake|reservoir|impoundment|canal|ditch|channel/i;
@@ -211,10 +213,35 @@ function main() {
     if (best) zips[z.GEOID] = [best.c.slug, Math.round(best.d)];
   }
 
+  // ---- ZIPs: the natural water around each ZIP area itself, and the nearest city with a utility figure
+  //      areas[zip] = [miles code 0|1 (RADIUS_KM | ZIP_WIDE_KM), median, p25, p75, sites, first year, last year,
+  //                    wells median|0, wells sites, rivers and lakes median|0, rivers and lakes sites]  or 0 when too few
+  //      tap[zip] = [city slug, km], only within ZIP_KM
+  const areas = {}, tap = {};
+  const withUtility = kept.filter((c) => c.utility);
+  for (const z of zcta) {
+    const p = { lat: +z.INTPTLAT, lon: +z.INTPTLONG };
+    const wide = near(p, RULES.ZIP_WIDE_KM);
+    const enough = (l) => l.length >= RULES.MIN_SITES && l.reduce((t, s) => t + s.n, 0) >= RULES.MIN_DAYS;
+    const small = wide.filter((s) => s.km <= RULES.RADIUS_KM);
+    const list = enough(small) ? small : enough(wide) ? wide : null;
+    if (!list) areas[z.GEOID] = 0;
+    else {
+      const vals = list.map((s) => s.mgL);
+      const side = (g) => { const l = list.filter((s) => s.group === g); return l.length >= RULES.MIN_GROUP_SITES ? [Math.round(median(l.map((s) => s.mgL))), l.length] : [0, l.length]; };
+      let from = '9999', to = '0000';
+      for (const s of list) { if (s.from < from) from = s.from; if (s.to > to) to = s.to; }
+      areas[z.GEOID] = [list === small ? 0 : 1, Math.round(median(vals)), Math.round(quantile(vals, 0.25)), Math.round(quantile(vals, 0.75)), list.length, +from.slice(0, 4), +to.slice(0, 4), ...side('ground'), ...side('surface')];
+    }
+    let best = null;
+    for (const c of withUtility) { if (Math.abs(c.lat - p.lat) > 1) continue; const d = km(p, c); if (d <= RULES.ZIP_KM && (!best || d < best.d)) best = { c, d }; }
+    if (best) tap[z.GEOID] = [best.c.slug, Math.round(best.d)];
+  }
+
   const meta = {
     built: new Date().toISOString().slice(0, 10), rules: RULES,
     wqp: { fetched: Object.values(log).map((x) => x.fetched.slice(0, 10)).sort(), counts },
-    census: { cities: cities.length, zctas: zcta.length, zipsCovered: Object.keys(zips).length },
+    census: { cities: cities.length, zctas: zcta.length, zipsCovered: Object.keys(zips).length, zipsArea: Object.values(areas).filter(Boolean).length, zipsTap: Object.keys(tap).length },
     cities: kept.length, skipped: skipped.length, utilities: kept.filter((c) => c.utility).length,
   };
   meta.wqp.fetchedFrom = meta.wqp.fetched[0];
@@ -225,6 +252,7 @@ function main() {
   fs.writeFileSync(path.join(OUT, 'skipped.json'), JSON.stringify(skipped, null, 1));
   fs.writeFileSync(path.join(OUT, 'states.json'), JSON.stringify(states, null, 1));
   fs.writeFileSync(path.join(OUT, 'zips.json'), JSON.stringify(zips));
+  fs.writeFileSync(path.join(OUT, 'zip-areas.json'), JSON.stringify({ areas, tap }).replace(/\],"/g, '],\n"'));
   fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify(meta, null, 1));
   console.log(`cities ${kept.length} kept, ${skipped.length} skipped; ${counts.keptSites} sites, ${counts.keptSamples} of ${counts.rawSamples} samples kept; ${Object.keys(zips).length} ZIPs mapped; ${meta.utilities} utility figures`);
   console.log('dropped:', counts.dropped, 'other units:', Object.entries(counts.units).sort((a, b) => b[1] - a[1]).slice(0, 8));

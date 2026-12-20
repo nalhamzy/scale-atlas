@@ -2,8 +2,8 @@
 
 US water hardness by city and ZIP code, with a water softener size calculator. A static site: no server, no database, no dependencies.
 
-- One page per covered city (the largest US cities with enough public data), one per state, a hardness map, and a client-side ZIP lookup.
-- Every number shows its source and dates. City figures are either the utility's own published figure (23 large cities) or the median of river, lake and well samples near the city from the Water Quality Portal, clearly labeled as not tap water.
+- One page per covered city (the largest US cities with enough public data), one per state, a hardness map, and a client-side ZIP lookup that covers 32,000 of 33,791 Census ZIP areas.
+- Every number shows its source and dates. City figures are either the utility's own published figure (41 large cities) or the median of river, lake and well samples near the city from the Water Quality Portal, clearly labeled as not tap water.
 - A softener size calculator, a gpg/ppm converter, and guides.
 
 Plan and keep/stop line: `PLAN.md`.
@@ -27,7 +27,7 @@ The raw files live in `data/raw/` (gitignored, about 300 MB).
    - https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_place_national.zip (unzip)
    - https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_zcta_national.zip (unzip)
 2. `npm run data:fetch` downloads hardness samples from waterqualitydata.us, one state at a time (about 30 minutes for all states). It skips states already downloaded; `node tools/fetch-wqp.mjs AZ NV` re-downloads named states.
-3. `npm run data:build` writes `data/cities.json`, `data/states.json`, `data/zips.json`, `data/skipped.json` and `data/meta.json`, and prints how many cities passed.
+3. `npm run data:build` writes `data/cities.json`, `data/states.json`, `data/zips.json`, `data/zip-areas.json` (natural water around each ZIP area, nearest utility figure), `data/skipped.json` and `data/meta.json`, and prints how many cities passed.
    Then `node tools/fetch-site-names.mjs` fills `data/site-names.json` with the plain names of the rivers and lakes listed (wells keep their ID: their names can be a landowner's).
 4. `npm test && npm run build`, look at a few city pages, commit.
 

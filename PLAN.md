@@ -39,3 +39,10 @@ Sampled Akron, New York, Phoenix, Tempe, St. Petersburg, Seattle, Bellevue, Bost
 - Home: the 23 cities with the utility's own figure come first, then 12 more large cities, labeled as natural water.
 - Sitemap lastmod is set by hand (`UPDATED` in `src/config.mjs`) instead of following the data build date.
 - Next best step: read more utility reports. Those 23 pages are far stronger than the other 450.
+
+### 2026-12-20: "does X have hard water?" answered, ZIP lookup for the whole country
+- **Every city page opens with the question** "Does <city> have hard water?" and the answer. Yes, No, Not very or It varies only from the utility's own figure; the other 432 cities say plainly that we do not know the tap. State pages repeat the answers for their cities with a utility figure and mark the rest "tap not known".
+- **18 more utility figures** (23 to 41), each read on the utility's own site on 2026-12-20: Mesa, Chandler, Scottsdale, Sacramento, Long Beach, Oakland, Irvine, Fresno, Riverside, Aurora, Tampa, Orlando, Fort Wayne, Minneapolis, Omaha, Raleigh, Tulsa, Madison.
+- **ZIP lookup** went from 12,062 to 32,000 of 33,791 ZIP areas. Each ZIP area now has its own natural-water figure (16 miles, or 31 where samples are few) plus the nearest utility tap figure within 25 miles.
+- Fixed: cities whose published range crosses classes (Long Beach, Los Angeles, San Diego) got one class and one softener verdict from the middle of the range. They now show both ends.
+- Could not read (blocked, down or no figure): Milwaukee, Wichita, Henderson, Gilbert, Peoria, Anaheim, Salt Lake City, Kansas City, Cleveland, St. Louis, Cincinnati, Lincoln, St. Paul; Bakersfield's table did not extract cleanly. Good next tries by hand.

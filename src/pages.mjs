@@ -5,26 +5,30 @@ import { esc, page, shop, table } from './layout.mjs';
 import { H, both, calcTool, cards, faqHtml, faqLd } from './parts.mjs';
 import { cardLine, statePages, tileMap } from './places.mjs';
 
+const READ = UTILITY_ALL.map((u) => u.read_on).filter(Boolean).sort();
+
 const R = META.rules;
 const c = META.wqp.counts;
 
 export function homePage(guides) {
   const path = '/';
   const title = 'Water Hardness by ZIP Code and City + Softener Sizing';
-  const description = `Look up water hardness by ZIP code or city: grains per gallon, ppm, the source and dates for each number, and the water softener size your home needs.`;
+  const description = `Look up water hardness for ${H.fmtInt(META.census.zipsArea)} ZIP codes and ${CITIES.length} cities: grains per gallon, ppm, the source and dates, and the softener size you need.`;
   const byPop = [...CITIES].sort((a, b) => b.pop - a.pop);
   const utilityCities = byPop.filter((x) => x.util), others = byPop.filter((x) => !x.util).slice(0, 12);
   const card = (x) => [x.path, `${x.name}, ${x.st}`, cardLine(x)];
   const faq = [
-    ['Where do the numbers come from?', `Two places. For ${META.utilities} large cities we read the hardness figure in the utility's own water quality report. For every city we also summarize river, lake and well samples from the Water Quality Portal (USGS, EPA and state agencies) within ${Math.round(R.RADIUS_KM * 0.621)} miles. Each page says which is which, with dates and links.`],
+    ['Where do the numbers come from?', `Two places. For ${META.utilities} large cities we read the hardness figure the water utility publishes. For cities and ZIP areas we also summarize river, lake and well samples from the Water Quality Portal (USGS, EPA and state agencies) within ${Math.round(R.RADIUS_KM * 0.621)} miles. Each page says which is which, with dates and links.`],
     ['Is a nearby sample the same as my tap?', 'No. Utilities may pipe water from far away, blend sources or soften it. Use the samples as a guide to the local geology, and use your utility\'s annual water quality report or a home test for your tap.'],
+    ['Can a ZIP code tell me how hard my tap water is?', `Not on its own. Two homes in one ZIP code can have different utilities, or one can be on a well. The lookup gives two things: the natural water within ${Math.round(R.RADIUS_KM * 0.621)} miles of the middle of your ZIP area (${Math.round(R.ZIP_WIDE_KM * 0.621)} miles where samples are few), and the tap figure of the nearest city whose utility publishes one, if it is within ${Math.round(R.ZIP_KM * 0.621)} miles. It covers ${H.fmtInt(META.census.zipsArea)} of the ${H.fmtInt(META.census.zctas)} Census ZIP areas.`],
     ['What counts as hard water?', 'The USGS scale, in mg/L as calcium carbonate: 0 to 60 soft, 61 to 120 moderately hard, 121 to 180 hard, over 180 very hard. One grain per gallon is 17.1 mg/L. More in <a href="/guides/water-hardness-chart/">the hardness chart</a>.'],
     ['Why is my city missing?', `We only publish a city when at least ${R.MIN_SITES} monitoring sites and ${R.MIN_DAYS} sample days lie within ${Math.round(R.RADIUS_KM * 0.621)} miles, or when we have read the utility's own figure. ${SKIPPED.length} of the ${R.TOP_CITIES} largest cities did not pass, and we would rather show nothing than a shaky number.`],
   ];
   const body = `<h1>Water hardness by ZIP code</h1>
-<p class="lead">Type a ZIP code to see the hardness near you, where the number comes from, and what size softener it takes.</p>
+<p class="lead">Type any US ZIP code to see how hard the water around it is, and the nearest city tap figure we have, with the source of each number.</p>
 <div class="tool" data-tool="zip"><noscript>The ZIP lookup needs JavaScript. Pick your state on the <a href="/water-hardness/">state list</a> instead.</noscript></div>
-<h2>Tap water, from the utility's own report</h2>
+<h2>Does your city have hard water?</h2>
+<p class="small muted">Tap water, from each utility's own published figures.</p>
 ${cards(utilityCities.map(card))}
 <h2>More large cities</h2>
 <p class="small muted">For these we show rivers, lakes and wells near the city, not the tap.</p>
@@ -92,7 +96,7 @@ export function methodPage() {
   const description = 'Where every water hardness number on this site comes from: Water Quality Portal samples, utility reports, Census data, and the softener maths.';
   const utilRows = UTILITY_ALL.map((u) => [`${esc(u.city)}, ${u.state}`, u.found ? `<a href="${esc(u.url)}" rel="nofollow noopener" target="_blank">${esc(u.utility)}</a>` : '—', u.found ? esc(u.public_period) : 'not used: no figure we could read on the utility\'s own site']);
   const body = `<h1>Sources and method</h1>
-<p class="lead">Every number on this site comes from a public dataset or a utility's own published report. Nothing is estimated by hand. This page lists the sources, the rules, and what the numbers are not.</p>
+<p class="lead">Every number on this site comes from a public dataset or a utility's own published report. Nothing is estimated by hand. Where we only have river and well samples for a city, we do not say whether its tap water is hard. This page lists the sources, the rules, and what the numbers are not.</p>
 <h2>1. Samples near each city</h2>
 <p><b>Source:</b> the <a href="https://www.waterqualitydata.us/" rel="nofollow noopener" target="_blank">Water Quality Portal</a>, run by the U.S. Geological Survey, the U.S. Environmental Protection Agency and the National Water Quality Monitoring Council. It holds samples from USGS and from state, tribal and local agencies. Downloaded ${META.wqp.fetchedFrom === META.wqp.fetchedTo ? META.wqp.fetchedTo : `${META.wqp.fetchedFrom} to ${META.wqp.fetchedTo}`}, one state at a time.</p>
 <p><b>What we asked for:</b> characteristic "Hardness, Ca, Mg" or "Total hardness", sample medium water, samples from ${R.FROM} on, from USGS (NWIS) and the EPA's WQX database (STORET).</p>
@@ -105,10 +109,11 @@ export function methodPage() {
 <li><b>Minimum:</b> a city is published only with at least ${R.MIN_SITES} sites and ${R.MIN_DAYS} sample days in the circle. ${SKIPPED.length} of the ${R.TOP_CITIES} largest cities fall short and get no page.</li></ol>
 <p><b>What it is not:</b> these are samples of natural water, mostly taken for river and groundwater monitoring. They are not tap water. A city may pipe its water from a reservoir far away, mix sources, or soften it at the plant. Treat a sample median as a guide to the local water, and your utility's report or a home test as the answer for your tap.</p>
 <h2>2. Utility reports</h2>
-<p>For the largest cities we looked for the hardness figure in the utility's own annual water quality report or official water-quality page, read on the utility's or city's own website. Where we found one, it leads the city page, with the period, the unit as published and the link. Where a utility gives only a range across its plants or sources, we show the range. Utilities update their reports each year; their newest report wins over this site.</p>
-${table(['City', 'Utility source', 'Period'], utilRows, `Read ${UTILITY_ALL[0].read_on}. "Not used" means we could not read a figure on the utility's own site.`, 'txt')}
+<p>For the largest cities we looked for the hardness figure in the utility's own annual water quality report or official water-quality page, read on the utility's or city's own website. Where we found one, it leads the city page and answers "does this city have hard water?", with the period, the unit as published and the link. Where a utility gives only a range across its plants or sources, we show the range; if the range crosses classes, the answer is "it varies". Utilities update their reports each year; their newest report wins over this site.</p>
+${table(['City', 'Utility source', 'Period'], utilRows, `Read ${READ[0]} to ${READ.at(-1)}. "Not used" means we could not read a figure on the utility's own site.`, 'txt')}
 <h2>3. Cities and ZIP codes</h2>
-<p>City list and population: U.S. Census Bureau, Vintage 2024 population estimates for incorporated places (the ${R.TOP_CITIES} largest). City points: Census 2024 Gazetteer, places. ZIP lookup: Census 2024 Gazetteer, ZIP Code Tabulation Areas; each ZIP goes to the nearest covered city within ${R.ZIP_KM} km (${Math.round(R.ZIP_KM * 0.621)} miles) of its internal point, ${H.fmtInt(META.census.zipsCovered)} of ${H.fmtInt(META.census.zctas)} ZIP areas. A ZIP code tells you the nearest city we cover, not your utility.</p>
+<p>City list and population: U.S. Census Bureau, Vintage 2024 population estimates for incorporated places (the ${R.TOP_CITIES} largest). City points: Census 2024 Gazetteer, places.</p>
+<p>ZIP lookup: Census 2024 Gazetteer, ZIP Code Tabulation Areas. Each ZIP area gets its own figure by the same rule as a city: every site within ${R.RADIUS_KM} km (${Math.round(R.RADIUS_KM * 0.621)} miles) of its internal point, or ${R.ZIP_WIDE_KM} km (${Math.round(R.ZIP_WIDE_KM * 0.621)} miles) when the smaller circle has too few, with the same minimum of ${R.MIN_SITES} sites and ${R.MIN_DAYS} sample days. ${H.fmtInt(META.census.zipsArea)} of ${H.fmtInt(META.census.zctas)} ZIP areas pass. It also shows the nearest city with a utility tap figure within ${R.ZIP_KM} km (${Math.round(R.ZIP_KM * 0.621)} miles), for ${H.fmtInt(META.census.zipsTap)} ZIP areas. A ZIP code does not tell us your utility.</p>
 <h2>4. Units and classes</h2>
 <ul class="list"><li>Hardness is given as calcium carbonate. mg/L and ppm are the same thing in water.</li>
 <li>1 grain = 64.79891 mg and 1 US gallon = 3.785411784 L (NIST Handbook 44, Appendix C), so 1 grain per gallon = ${H.MGL_PER_GPG.toFixed(3)} mg/L.</li>
@@ -119,9 +124,9 @@ ${table(['City', 'Utility source', 'Period'], utilRows, `Read ${UTILITY_ALL[0].r
 <li>Resin and salt: about 30,000 grains per cubic foot of resin on about 6 kg of salt, and two-thirds of that on a half dose (Alberta Agriculture and Forestry, <i>Water Softening</i>, Agdex 716(D32)). We do not show salt prices; multiply the pounds by your local price.</li>
 <li>Sodium: a salt softener swaps each unit of hardness for sodium, about ${H.fmt1(H.SODIUM_MGL_PER_GPG)} mg/L of sodium for each grain per gallon removed (from the chemistry: two sodium ions per calcium ion).</li>
 <li>All of this is one tested file, <code>src/hardness.mjs</code>; the browser runs the same file.</li></ul>
-<p class="small muted">Last checked ${CHECKED}.</p>`;
+<p class="small muted">Last checked ${UPDATED.method}.</p>`;
   return {
-    path, title, description,
+    path, title, description, published: UPDATED.method,
     html: page({ path, title, description, body, nav: path, jsonld: { '@context': 'https://schema.org', '@graph': [{
       '@type': 'Dataset', name: 'US city water hardness summaries', description: `Median water hardness near ${CITIES.length} US cities from Water Quality Portal samples (${R.FROM.slice(0, 4)} on), plus utility-published figures for ${META.utilities} cities.`,
       url: SITE.url + path, isBasedOn: 'https://www.waterqualitydata.us/', creator: { '@type': 'Organization', name: SITE.name }, variableMeasured: 'Water hardness as CaCO3 (mg/L)', spatialCoverage: 'United States',

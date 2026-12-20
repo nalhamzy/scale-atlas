@@ -1,11 +1,12 @@
 {
- "built": "2026-12-18",
+ "built": "2026-12-20",
  "rules": {
   "RADIUS_KM": 25,
   "MIN_SITES": 5,
   "MIN_DAYS": 30,
   "TOP_CITIES": 500,
   "ZIP_KM": 40,
+  "ZIP_WIDE_KM": 50,
   "MIN_GROUP_SITES": 3,
   "FROM": "2000-01-01",
   "MAX_MGL": 3000,
@@ -43,9 +44,11 @@
  "census": {
   "cities": 500,
   "zctas": 33791,
-  "zipsCovered": 12062
+  "zipsCovered": 12062,
+  "zipsArea": 32000,
+  "zipsTap": 3820
  },
  "cities": 473,
  "skipped": 27,
- "utilities": 23
+ "utilities": 41
 }

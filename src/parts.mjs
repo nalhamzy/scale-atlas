@@ -28,11 +28,12 @@ export const both = (mgL) => `${H.fmt1(H.toGpg(mgL))} gpg (${H.fmtInt(mgL)} mg/L
 /** A class chip for a hardness in mg/L. */
 export const chip = (mgL) => { const c = H.classify(mgL); return `<span class="chip k-${c.key}">${c.label}</span>`; };
 
-/** The four-step USGS scale with the class of mgL highlighted. */
-export function scaleBar(mgL) {
-  const on = H.classify(mgL).key;
+/** The four-step USGS scale with the class of mgL highlighted, or every class from mgL to hi for a range. */
+export function scaleBar(mgL, hi = mgL) {
+  const at = (v) => H.CLASSES.indexOf(H.classify(v));
+  const a = at(mgL), b = at(hi);
   const ranges = ['0–60', '61–120', '121–180', 'over 180'];
-  return `<div class="scale" role="img" aria-label="USGS scale: ${H.classify(mgL).label}">${H.CLASSES.map((c, i) => `<span class="k-${c.key}${c.key === on ? ' on' : ''}">${c.label}<br>${ranges[i]} mg/L</span>`).join('')}</div>`;
+  return `<div class="scale" role="img" aria-label="USGS scale: ${a === b ? H.CLASSES[a].label : `${H.CLASSES[a].label} to ${H.CLASSES[b].label.toLowerCase()}`}">${H.CLASSES.map((c, i) => `<span class="k-${c.key}${i >= a && i <= b ? ' on' : ''}">${c.label}<br>${ranges[i]} mg/L</span>`).join('')}</div>`;
 }
 
 export const dateRange = (from, to) => (from.slice(0, 4) === to.slice(0, 4) ? from.slice(0, 4) : `${from.slice(0, 4)}–${to.slice(0, 4)}`);

@@ -24,6 +24,41 @@ export function headlineText(c) {
   return { gpg: `${H.fmt1(H.toGpg(m))} gpg`, mgL: `${H.fmtInt(m)} mg/L`, ppm: `${H.fmtInt(m)} ppm` };
 }
 
+/** True when the utility gives only a range and its two ends fall in different USGS classes: no single class fits. */
+export const spans = (c) => Boolean(c.util && c.util.leadIsMid && c.util.min != null && c.util.max != null && H.classify(c.util.min).key !== H.classify(c.util.max).key);
+
+/** The class in words: "soft", or "moderately hard to very hard" for a range that crosses classes. */
+export const classText = (c) => (spans(c) ? `${H.classify(c.util.min).label.toLowerCase()} to ${H.classify(c.util.max).label.toLowerCase()}` : H.classify(headline(c).mgL).label.toLowerCase());
+const classChip = (c) => (spans(c) ? `${chip(c.util.min)} to ${chip(c.util.max)}` : chip(headline(c).mgL));
+
+/**
+ * The one-word answer to "does this city have hard water?". Only from a utility's own figure.
+ * For a city where we have river and well samples only there is no yes or no, so it returns null.
+ */
+export function hardWord(c) {
+  if (!c.util) return null;
+  const keys = ['soft', 'moderate', 'hard', 'very'];
+  const [lo, hi] = (spans(c) ? [c.util.min, c.util.max] : [headline(c).mgL, headline(c).mgL]).map((v) => keys.indexOf(H.classify(v).key));
+  if (hi === 0) return 'No';
+  if (lo >= 2) return 'Yes';
+  return hi === 1 ? 'Not very' : 'It varies';
+}
+
+export const hardQuestion = (c) => `Does ${c.name}, ${c.st} have hard water?`;
+
+/** The answer as one or two sentences (HTML): the utility's figure, or plainly that we do not have one. */
+export function hardAnswer(c, tapHref = '#tap') {
+  const t = headlineText(c), name = esc(c.name);
+  if (c.util) {
+    const u = c.util, word = hardWord(c);
+    const also = u.avg != null && u.min != null && u.max != null ? `, with results from ${H.fmt1(H.toGpg(u.min))} to ${H.fmt1(H.toGpg(u.max))} gpg` : '';
+    const period = /^year not stated/.test(c.utility.public_period) ? 'no year given' : esc(c.utility.public_period);
+    return `<b>${word}.</b> Tap water in ${name} is ${classText(c)}: ${t.gpg} (${t.mgL})${u.avg != null ? ' on average' : ''}${also}, by the utility's own figures (${esc(c.utility.utility.replace(/ \([^)]*\)$/, ''))}, ${period}).`;
+  }
+  const w = c.wqp;
+  return `<b>We cannot say for the tap.</b> We have not read a hardness figure from the water utility in ${name}. Natural water (rivers, lakes and wells) within ${radiusMi} miles has a median of ${both(w.mgL)}, which is ${H.classify(w.mgL).label.toLowerCase()} on the USGS scale. Utilities pipe in, blend and treat water, so the tap can be softer or harder: <a href="${tapHref}">check your own tap</a>.`;
+}
+
 // A number goes in the title only when it is the utility's own figure. For sample-based cities the
 // search result must not read as a tap figure, so the title carries no number and the description says
 // plainly that it is nearby natural water.
@@ -43,8 +78,10 @@ function cityTitle(c) {
 }
 
 function cityDescription(c) {
-  const t = headlineText(c), cls = H.classify(headline(c).mgL).label.toLowerCase();
+  const t = headlineText(c), cls = classText(c);
   const opts = c.util ? [
+    `${hardQuestion(c)} ${hardWord(c)}: ${t.gpg} (${t.mgL}), ${cls}, by the utility's own figures. What it means at home.`,
+    `${hardQuestion(c)} ${hardWord(c)}: ${t.gpg}, ${cls}, by the utility's own figures. What it means at home.`,
     `${c.name}, ${c.stateName} water hardness: ${t.gpg} (${t.mgL}), ${cls}, from the utility report. What it means at home and whether you need a softener.`,
     `${c.name}, ${c.st} water hardness: ${t.gpg} (${t.mgL}), ${cls}, from the utility report. Sources and softener size.`,
     `${c.name}, ${c.st} water hardness: ${t.gpg}, ${cls}. Sources, dates and softener size.`,
@@ -57,7 +94,7 @@ function cityDescription(c) {
 }
 
 /** One-line summary for a city card, saying which kind of number it is. */
-export const cardLine = (x) => (x.util ? `utility: ${headlineText(x).gpg}, ${H.classify(headline(x).mgL).label.toLowerCase()}` : `area samples: ${headlineText(x).gpg}, ${H.classify(headline(x).mgL).label.toLowerCase()}`);
+export const cardLine = (x) => (x.util ? `tap: ${headlineText(x).gpg}, ${classText(x)}` : `area samples: ${headlineText(x).gpg}, ${H.classify(headline(x).mgL).label.toLowerCase()}`);
 
 /** The nearest other city pages, within 100 miles or in the same state. */
 const nearestCities = (c, n = 6) => CITIES.filter((x) => x !== c).map((x) => ({ x, d: km(c, x) }))
@@ -109,16 +146,18 @@ ${ps.map((p) => `<p>${p}</p>`).join('\n')}`;
 }
 
 const SHORT_VERDICT = { soft: 'No', moderate: 'Probably not', hard: 'Maybe', very: 'Likely yes' };
-/** Softener sizes for a home of four if the tap matched the softer quarter, the middle or the harder quarter of nearby sites. */
-function whatIfTable(c) {
-  const w = c.wqp;
-  const rows = [['Softer site', w.p25], ['Middle site', w.mgL], ['Harder site', w.p75]].map(([label, v]) => {
+/** Softener sizes for a home of four at three hardness levels. */
+function whatIfTable(levels, caption) {
+  const rows = levels.map(([label, v]) => {
     const r = H.sizeSoftener({ people: 4, hardnessGpg: Math.round(H.toGpg(v) * 10) / 10 });
     const cls = H.classify(v);
     return [`${label}<br><small class="muted">${both(v)}</small>`, `${SHORT_VERDICT[cls.key]}<br><small class="muted">${cls.label.toLowerCase()}</small>`, cls.key === 'soft' ? 'none' : r.size ? H.fmtK(r.size) : 'over 80K', cls.key === 'soft' ? '—' : `${H.fmtInt(r.saltLbYear.low)}–${H.fmtInt(r.saltLbYear.high)} lb`];
   });
-  return table(['If your tap is like', 'Softener?', 'Size', 'Salt a year'], rows, 'Middle site: the median. One nearby site in 4 is softer than the softer site, and 1 in 4 is harder than the harder one. Four people, 75 gallons each a day, regenerating every 7 days, no iron (<a href="/how-we-calculate/">assumptions</a>). Use the calculator for your own household.');
+  return table(['If your tap is like', 'Softener?', 'Size', 'Salt a year'], rows, caption + ' Four people, 75 gallons each a day, regenerating every 7 days, no iron (<a href="/how-we-calculate/">assumptions</a>). Use the calculator for your own household.');
 }
+
+const nearbyLevels = (c) => whatIfTable([['Softer site', c.wqp.p25], ['Middle site', c.wqp.mgL], ['Harder site', c.wqp.p75]], 'Middle site: the median. One nearby site in 4 is softer than the softer site, and 1 in 4 is harder than the harder one.');
+const rangeLevels = (c) => whatIfTable([['Low end', c.util.min], ['Middle', c.util.lead], ['High end', c.util.max]], 'The two ends and the middle of the range the utility publishes.');
 
 function utilityBlock(c) {
   const u = c.utility, m = c.util;
@@ -130,7 +169,7 @@ function utilityBlock(c) {
   return `<h3>What the utility publishes</h3>
 <p><b>${esc(u.utility)}</b> reports hardness as ${parts.join(', ')}. Period: ${esc(u.public_period)}.${u.unit === 'ppb' ? ' (ppb divided by 1,000 gives mg/L.)' : ''} In both units: ${conv}.</p>
 ${u.public_note ? `<p class="note">${esc(u.public_note)}</p>` : ''}
-<p class="src">Source: <a href="${esc(u.url)}" rel="nofollow noopener" target="_blank">${esc(u.utility)} water quality report</a>, read ${esc(u.read_on)}. Utilities update these reports every year; their latest report wins over this page.</p>`;
+<p class="src">Source: <a href="${esc(u.url)}" rel="nofollow noopener" target="_blank">${esc(u.utility)}, its own published figures</a>, read ${esc(u.read_on)}. Utilities update these every year; their latest report wins over this page.</p>`;
 }
 
 const TAP_LIST = `<ul class="list"><li>Every community water system must publish an annual water quality report (Consumer Confidence Report). Find yours through the <a href="https://www.epa.gov/ccr/ccr-information-consumers" rel="nofollow noopener" target="_blank">EPA's report finder</a> and look for "hardness" or "calcium".</li>
@@ -146,12 +185,13 @@ export function cityPage(c) {
   const v = H.verdict(h.mgL);
   const gpgR = Math.round(H.toGpg(h.mgL) * 10) / 10; // the calculator starts from this rounded figure too
   const size4 = H.sizeSoftener({ people: 4, hardnessGpg: gpgR });
-  const soft = cls.key === 'soft';
+  const varies = spans(c);
+  const soft = cls.key === 'soft' && !varies;
   const near = nearestCities(c);
   const trail = [['/', 'Home'], ['/water-hardness/', 'States'], [`/water-hardness/${c.path.split('/')[2]}/`, c.stateName], [null, c.name]];
 
   const lead = c.util
-    ? `<p class="sub" style="margin:0 0 4px">Published by the utility</p><p class="big">${t.gpg}</p><p class="stat"><b>${t.mgL}</b> ${chip(h.mgL)}</p>
+    ? `<p class="sub" style="margin:0 0 4px">Published by the utility</p><p class="big">${t.gpg}</p><p class="stat"><b>${t.mgL}</b> <span>${classChip(c)}</span></p>
 <p class="sub">${c.util.leadIsMid ? 'Range' : 'Average'} published by ${esc(c.utility.utility)} (${esc(c.utility.public_period)}). ${ok ? `Rivers, lakes and wells within ${radiusMi} miles: median ${both(w.mgL)} across ${w.sites} sites, ${years}.` : ''}</p>`
     : `<p class="sub" style="margin:0 0 4px">Natural water near ${esc(c.name)} (median of nearby samples, not tap)</p><p class="big">${t.gpg}</p><p class="stat"><b>${t.mgL}</b> ${chip(h.mgL)}</p>
 <p class="sub">Median of ${w.sites} river, lake and well monitoring sites within ${radiusMi} miles of ${esc(c.name)}, sampled ${years} (${H.fmtInt(w.days)} sample days). This is natural water near the city, not a tap reading.</p>`;
@@ -168,30 +208,32 @@ export function cityPage(c) {
   const peer = c.util ? null : CITIES.filter((x) => x.util).map((x) => ({ x, d: km(c, x) })).sort((a, b) => a.d - b.d)[0];
 
   const faq = [
-    [`Is ${c.name} water hard?`, c.util
-      ? `${esc(c.utility.utility)} publishes ${t.gpg} (${t.mgL}); period: ${esc(c.utility.public_period)}. On the USGS scale that is ${cls.label.toLowerCase()}${c.util.leadIsMid ? ' at the middle of the range' : ''}.`
-      : `We have not read a figure from ${esc(c.name)}'s water utility. Natural water sampled within ${radiusMi} miles has a median of ${both(w.mgL)} (${years}), which the USGS scale calls ${H.classify(w.mgL).label.toLowerCase()}. The tap can be softer or harder, because utilities pipe in, blend and treat water. Their annual water quality report has the tap figure.`],
+    [hardQuestion(c), hardAnswer(c)], // shown at the top of the page, not again in the list below
     soft && c.util
       ? [`Do I need a water softener in ${c.name}?`, `Not on city water. At ${t.gpg} there is almost nothing for a softener to remove. A private well is different: test it first.`]
       : [`What size water softener do I need in ${c.name}?`, c.util
-        ? `At ${H.fmt1(H.toGpg(h.mgL))} grains per gallon, a family of four using 75 gallons each a day removes about ${H.fmtInt(size4.grainsPerDay)} grains a day, so about ${H.fmtInt(size4.needed)} grains between weekly regenerations. ${size4.size ? `The smallest common size that covers it is ${H.fmtK(size4.size)}.` : 'That is more than the common home sizes; ask a water treatment pro.'}`
+        ? `At ${H.fmt1(H.toGpg(h.mgL))} grains per gallon${varies ? ', the middle of the published range' : ''}, a family of four using 75 gallons each a day removes about ${H.fmtInt(size4.grainsPerDay)} grains a day, so about ${H.fmtInt(size4.needed)} grains between weekly regenerations. ${size4.size ? `The smallest common size that covers it is ${H.fmtK(size4.size)}.` : 'That is more than the common home sizes; ask a water treatment pro.'}`
         : `It depends on your tap, so get that number first. ${soft ? `If it matched the median of nearby natural water (${both(w.mgL)}), you would not need one.` : `If it matched the median of nearby natural water (${both(w.mgL)}), a family of four would need about ${H.fmtInt(size4.needed)} grains between weekly regenerations${size4.size ? `, so a ${H.fmtK(size4.size)} unit` : ', more than the common home sizes'}.${cls.key === 'moderate' ? ' At that level a softener is a comfort choice, not a need.' : ''}`}`],
     ...(ok && w.ground ? [[`How hard is well water near ${c.name}?`, `The ${w.ground.sites} wells and springs with samples within ${radiusMi} miles have a median of ${both(w.ground.mgL)}, ${H.classify(w.ground.mgL).label.toLowerCase()} on the USGS scale${c.util ? `, against ${t.gpg} published for the city supply` : ''}. Wells a short distance apart can differ a lot, so test your own.`]] : []),
   ];
 
   const body = `${crumbs(trail)}
 <h1>${esc(c.name)}, ${c.st} water hardness</h1>
-<div class="card">${lead}${scaleBar(h.mgL)}</div>
-${c.util ? `<h2>What ${cls.label.toLowerCase()} water means at home</h2>
-<ul class="list"><li><b>Kettle and coffee maker:</b> ${eff.kettle}</li><li><b>Dishwasher:</b> ${eff.dishes}</li><li><b>Soap and cleaning:</b> ${eff.soap}</li><li><b>Shower:</b> ${eff.skin}</li></ul>
+<h2 style="margin-top:14px">${esc(hardQuestion(c))}</h2>
+<p>${hardAnswer(c)}</p>
+<div class="card">${lead}${varies ? scaleBar(c.util.min, c.util.max) : scaleBar(h.mgL)}</div>
+${c.util ? `<h2>What ${varies ? 'that' : `${cls.label.toLowerCase()} water`} means at home</h2>
+${varies ? `<ul class="list">${[['At the low end', c.util.min], ['At the high end', c.util.max]].map(([l, x]) => { const e = H.EFFECTS[H.classify(x).key]; return `<li><b>${l}, ${both(x)}:</b> ${e.kettle} ${e.soap}</li>`; }).join('')}</ul>` : `<ul class="list"><li><b>Kettle and coffee maker:</b> ${eff.kettle}</li><li><b>Dishwasher:</b> ${eff.dishes}</li><li><b>Soap and cleaning:</b> ${eff.soap}</li><li><b>Shower:</b> ${eff.skin}</li></ul>`}
 <h2>Do you need a water softener in ${esc(c.name)}?</h2>
-<p><span class="chip k-${cls.key}">${cls.label}</span> ${esc(v.text)}${soft && ok && H.classify(w.p75).key !== 'soft' ? ` That is for city water. On a private well nearby it can be different: a quarter of the sampled sites within ${radiusMi} miles are above ${both(w.p75)}.` : ''}</p>
+${varies ? `<p>${hardWord(c) === 'Yes' ? 'Probably: the whole published range is hard water' : 'It depends on the water that reaches you'}. The utility gives a range, not one number, so test your tap or ask the utility before you buy.</p>
+${rangeLevels(c)}
+<p>The calculator starts from the middle of the range, ${H.fmt1(gpgR)} gpg. Put in your own figure when you have it.</p>` : `<p><span class="chip k-${cls.key}">${cls.label}</span> ${esc(v.text)}${soft && ok && H.classify(w.p75).key !== 'soft' ? ` That is for city water. On a private well nearby it can be different: a quarter of the sampled sites within ${radiusMi} miles are above ${both(w.p75)}.` : ''}</p>`}
 ${soft ? '<p>On a well, or curious? Put in your own reading.</p>' : ''}
 ${calcTool(h.mgL)}
-${soft ? '' : table(['Household', 'Grains a day', 'Grains a week', 'Smallest common size', 'Salt a year'], sizeRows, `At ${H.fmt1(gpgR)} gpg${c.util.leadIsMid ? ' (the middle of the published range)' : ''}, 75 gallons per person a day, regenerating every 7 days. Salt: low end at a half salt dose, high end at a full dose (<a href="/how-we-calculate/">assumptions</a>). No iron.`)}
+${soft || varies ? '' : table(['Household', 'Grains a day', 'Grains a week', 'Smallest common size', 'Salt a year'], sizeRows, `At ${H.fmt1(gpgR)} gpg${c.util.leadIsMid ? ' (the middle of the published range)' : ''}, 75 gallons per person a day, regenerating every 7 days. Salt: low end at a half salt dose, high end at a full dose (<a href="/how-we-calculate/">assumptions</a>). No iron.`)}
 ${soft ? '' : shop('softener', 'Comparing softeners?')}` : `<h2>Do you need a water softener in ${esc(c.name)}?</h2>
 <p>That depends on your tap, and this page only shows the natural water around the city. Find your tap figure first (see <a href="#tap">check your own tap</a>), then compare:</p>
-${whatIfTable(c)}
+${nearbyLevels(c)}
 ${peer && peer.d <= 64 ? `<p class="info">The nearest city where we have read the utility's own tap figure is <a href="${peer.x.path}">${esc(peer.x.name)}, ${peer.x.st}</a>, ${mi(peer.d)} miles away: ${headlineText(peer.x).gpg}${peer.x.wqp.thin ? '' : `, against ${H.fmt1(H.toGpg(peer.x.wqp.mgL))} gpg in the natural water around it`}. That is a different water system${peer.x.wqp.thin ? ', so yours can differ' : ', but it shows how far apart tap and natural water can be'}.</p>` : ''}
 <p>The calculator starts from the middle site, ${H.fmt1(gpgR)} gpg. Put in your own tap figure when you have it.</p>
 ${calcTool(h.mgL)}
@@ -211,7 +253,7 @@ ${shop('test', 'Want to test it yourself?')}` : ''}
 ${near.length ? `<h2>Nearby cities</h2>
 ${cards(near.map(({ x, d }) => [x.path, `${x.name}, ${x.st}`, `${cardLine(x)} · ${mi(d)} mi`]))}` : ''}
 <p class="small"><a href="/water-hardness/${c.path.split('/')[2]}/">All covered cities in ${esc(c.stateName)}</a> · <a href="/guides/water-hardness-chart/">What the numbers mean</a> · <a href="/water-softener-size-calculator/">Softener size calculator</a></p>
-${faqHtml(faq)}`;
+${faqHtml(faq.slice(1))}`;
 
   return {
     path: c.path, title, description, published: UPDATED.cities,
@@ -241,25 +283,32 @@ const stateStats = (s) => s.sites >= MIN_STATE_SITES;
 export function statePage(s) {
   const title0 = `${s.name} Water Hardness by City`;
   const title = `${title0}${(title0 + ' (Map + Data)').length <= 60 ? ' (Map + Data)' : ''}`;
-  const description = `${s.name} water hardness for ${s.cities.length} ${s.cities.length === 1 ? 'city' : 'cities'}: grains per gallon, mg/L, the USGS class and the source for each, plus softener sizing.`.slice(0, 155);
+  const tapCities = s.cities.filter((c) => c.util);
+  const count = `${s.cities.length} ${s.cities.length === 1 ? 'city' : 'cities'}`;
+  const lead0 = tapCities[0] && `${hardQuestion(tapCities[0])} ${hardWord(tapCities[0])}: ${headlineText(tapCities[0]).gpg} at the tap.`;
+  const description = [
+    ...(lead0 ? [`${lead0} ${s.name} water hardness for ${count}, with the source for each number.`, `${lead0} ${s.name} water hardness for ${count}, with sources.`] : []),
+    `${s.name} water hardness for ${count}: grains per gallon, mg/L, the USGS class and the source for each, plus softener sizing.`,
+  ].find((x) => x.length <= 155);
   const skipped = SKIPPED.filter((x) => x.st === s.st).slice(0, 15);
   const trail = [['/', 'Home'], ['/water-hardness/', 'States'], [null, s.name]];
   const rows = s.cities.map((c) => {
-    const hm = headline(c).mgL;
-    return [`<a href="${c.path}">${esc(c.name)}</a>`, headlineText(c).gpg, headlineText(c).mgL, chip(hm), c.util ? 'utility report' : `${c.wqp.sites} nearby sites`];
+    return [`<a href="${c.path}">${esc(c.name)}</a>`, c.util ? `${hardWord(c)} <small class="muted">(tap)</small>` : '<span class="muted">tap not known</span>', headlineText(c).gpg, headlineText(c).mgL, classChip(c), c.util ? 'utility, tap water' : `${c.wqp.sites} nearby sites, not tap`];
   });
   const body = `${crumbs(trail)}
 <h1>${esc(s.name)} water hardness by city</h1>
 ${stateStats(s) ? `<p class="lead">Across ${H.fmtInt(s.sites)} river, lake and well monitoring sites in ${esc(s.name)} (${dateRange(s.from, s.to)}), the median is <b>${both(s.mgL)}</b>, which the USGS scale calls ${H.classify(s.mgL).label.toLowerCase()}. The middle half of sites run ${both(s.p25)} to ${both(s.p75)}.${s.ground ? ` Wells and springs: ${both(s.ground.mgL)}.` : ''}${s.surface ? ` Rivers and lakes: ${both(s.surface.mgL)}.` : ''}</p>
 ${scaleBar(s.mgL)}` : `<p class="lead">Fewer than ${MIN_STATE_SITES} monitoring sites in ${esc(s.name)} have hardness samples, too few for a statewide figure. The cities below use sites within ${radiusMi} miles, which can lie across the state line, or the utility's own report.</p>`}
-${s.cities.length ? `<h2>Cities</h2>${table(['City', 'Grains per gallon', 'mg/L (ppm)', 'Class', 'Source'], rows, 'Utility figures come from the utility\'s own report. The rest are medians of natural-water samples near the city, not tap readings. Open a city for dates, sites and links.')}` : `<p class="info">No ${esc(s.name)} city among the ${R.TOP_CITIES} largest in the US has enough nearby samples for a page yet.</p>`}
+${tapCities.length ? `<h2>Tap water: cities with a utility figure</h2>
+${tapCities.map((c) => `<h3>${esc(hardQuestion(c))}</h3>\n<p>${hardAnswer(c)} <a href="${c.path}">More on ${esc(c.name)} water</a></p>`).join('\n')}` : ''}
+${s.cities.length ? `<h2>${tapCities.length ? 'All covered cities' : 'Cities'}</h2>${table(['City', 'Hard water?', 'Grains per gallon', 'mg/L (ppm)', 'Class', 'Source'], rows, 'We answer "hard water?" only from the utility\'s own tap figure. The other rows are medians of rivers, lakes and wells near the city, not tap readings. Open a city for dates, sites and links.')}` : `<p class="info">No ${esc(s.name)} city among the ${R.TOP_CITIES} largest in the US has enough nearby samples for a page yet.</p>`}
 ${skipped.length ? `<h2>Cities left out</h2><p>These cities are among the ${R.TOP_CITIES} largest in the US, but fewer than ${R.MIN_SITES} monitoring sites or ${R.MIN_DAYS} sample days lie within ${radiusMi} miles, so we show no number rather than a shaky one: ${skipped.map((x) => esc(x.name)).join(', ')}.</p>` : ''}
 <h2>Size a softener</h2>
 <p>Know your number? The <a href="/water-softener-size-calculator/">softener size calculator</a> turns it into grains per day, a tank size and salt per year. New to the units? See <a href="/guides/grains-per-gallon-to-ppm/">grains per gallon to ppm</a>.</p>
 ${shop('test', 'Not sure of your number?')}`;
   return {
-    path: s.path, title, description,
-    html: page({ path: s.path, title, description, body, nav: '/water-hardness/', jsonld: { '@context': 'https://schema.org', '@graph': [crumbLd(SITE.url, trail)] } }),
+    path: s.path, title, description, published: UPDATED.states,
+    html: page({ path: s.path, title, description, body, nav: '/water-hardness/', jsonld: { '@context': 'https://schema.org', '@graph': [...(tapCities.length ? [faqLd(tapCities.map((c) => [hardQuestion(c), hardAnswer(c)]))] : []), crumbLd(SITE.url, trail)] } }),
   };
 }
 
@@ -301,12 +350,12 @@ export function hubPage() {
   const rows = statePages().map((s) => [`<a href="${s.path}">${esc(s.name)}</a>`, stateStats(s) ? H.fmt1(H.toGpg(s.mgL)) : '—', stateStats(s) ? H.fmtInt(s.mgL) : '—', stateStats(s) ? chip(s.mgL) : 'too few sites', H.fmtInt(s.sites), String(s.cities.length)]);
   const body = `${crumbs([['/', 'Home'], [null, 'States']])}
 <h1>Water hardness map of the US</h1>
-<p class="lead">Pick a state for its cities, or type a ZIP code. Every number links back to the samples or the utility report it came from.</p>
+<p class="lead">Pick a state for its cities, or type any ZIP code for the water around it. Every number links back to the samples or the utility report it came from.</p>
 <div class="tool" data-tool="zip"><noscript>The ZIP lookup needs JavaScript. Pick your state below instead.</noscript></div>
 ${tileMap()}
 ${table(['State', 'Median gpg', 'Median mg/L', 'Class', 'Sites', 'City pages'], rows, `Medians of monitoring-site medians, samples from ${META.rules.FROM.slice(0, 4)} on. Not tap water.`)}
 <p class="small">How the numbers are made, and what they are not: <a href="/how-we-calculate/">sources and method</a>.</p>`;
-  return { path: p, title, description, html: page({ path: p, title, description, body, nav: p, tool: true }) };
+  return { path: p, title, description, published: UPDATED.states, html: page({ path: p, title, description, body, nav: p, tool: true }) };
 }
 
 export { cityTitle, nearestCities };
